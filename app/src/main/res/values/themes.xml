@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.PranaNox" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/oled_black</item>
+        <item name="android:colorBackground">@color/oled_black</item>
+        <item name="colorSurface">@color/oled_surface</item>
+        <item name="colorPrimary">@color/accent_amber</item>
+        <item name="colorSecondary">@color/accent_teal</item>
+        <item name="android:statusBarColor">@color/oled_black</item>
+        <item name="android:navigationBarColor">@color/oled_black</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <style name="Theme.PranaNox.Sheet" parent="Theme.Material3.Dark.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.PranaNox.BottomSheet</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:navigationBarColor">@color/oled_surface</item>
+    </style>
+
+    <style name="Widget.PranaNox.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/oled_surface</item>
+    </style>
+
+    <style name="Theme.PranaNox.FullDialog" parent="Theme.Material3.Dark.Dialog">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowBackground">@color/oled_black</item>
+        <item name="android:windowIsFloating">false</item>
+    </style>
+</resources>

@@ -1,0 +1,293 @@
+package com.nitsutech.prananox.ui;
+
+import android.app.DatePickerDialog;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.fragment.app.Fragment;
+
+import com.nitsutech.prananox.R;
+import com.nitsutech.prananox.data.PranaRepository;
+import com.nitsutech.prananox.data.TechniqueCatalog;
+import com.nitsutech.prananox.model.DaySummary;
+import com.nitsutech.prananox.model.RetentionReset;
+import com.nitsutech.prananox.model.SessionRecord;
+import com.nitsutech.prananox.ui.view.DualCalendarView;
+import com.nitsutech.prananox.widget.PranaWidgetProvider;
+
+import java.text.DateFormatSymbols;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+public class ProgressFragment extends Fragment {
+    private static final int[] MILESTONES = new int[]{3, 7, 14, 21, 30, 60, 90, 180, 365};
+
+    private PranaRepository repo;
+    private TextView retDaysText;
+    private TextView retBestText;
+    private TextView milestoneLabel;
+    private ProgressBar milestoneBar;
+    private TextView breathStreakText;
+    private TextView totalMinText;
+    private TextView breathDaysText;
+    private TextView monthLabel;
+    private TextView dayDetailText;
+    private DualCalendarView calendarView;
+    private LinearLayout recentSessionsContainer;
+    private LinearLayout resetsContainer;
+
+    private int shownYear;
+    private int shownMonth;
+    private String selectedDayKey;
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_progress, container, false);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        repo = PranaRepository.getInstance(requireContext());
+
+        retDaysText = view.findViewById(R.id.prog_ret_days);
+        retBestText = view.findViewById(R.id.prog_ret_best);
+        milestoneLabel = view.findViewById(R.id.prog_milestone_label);
+        milestoneBar = view.findViewById(R.id.prog_milestone_bar);
+        breathStreakText = view.findViewById(R.id.prog_breath_streak);
+        totalMinText = view.findViewById(R.id.prog_total_min);
+        breathDaysText = view.findViewById(R.id.prog_breath_days);
+        monthLabel = view.findViewById(R.id.prog_month_label);
+        dayDetailText = view.findViewById(R.id.prog_day_detail);
+        calendarView = view.findViewById(R.id.prog_calendar);
+        recentSessionsContainer = view.findViewById(R.id.prog_recent_sessions);
+        resetsContainer = view.findViewById(R.id.prog_resets_container);
+
+        Calendar now = Calendar.getInstance();
+        shownYear = now.get(Calendar.YEAR);
+        shownMonth = now.get(Calendar.MONTH);
+        selectedDayKey = PranaRepository.dayKeyForMs(now.getTimeInMillis());
+
+        String[] weekdays = new String[]{
+                getString(R.string.wd_mon), getString(R.string.wd_tue), getString(R.string.wd_wed),
+                getString(R.string.wd_thu), getString(R.string.wd_fri), getString(R.string.wd_sat),
+                getString(R.string.wd_sun)
+        };
+        calendarView.setWeekdayLabels(weekdays);
+        calendarView.setOnDaySelectedListener((dayKey, summary) -> {
+            selectedDayKey = dayKey;
+            showDayDetail(dayKey, summary);
+        });
+
+        view.findViewById(R.id.btn_prev_month).setOnClickListener(v -> {
+            shownMonth--;
+            if (shownMonth < 0) { shownMonth = 11; shownYear--; }
+            refreshCalendar();
+        });
+        view.findViewById(R.id.btn_next_month).setOnClickListener(v -> {
+            shownMonth++;
+            if (shownMonth > 11) { shownMonth = 0; shownYear++; }
+            refreshCalendar();
+        });
+
+        view.findViewById(R.id.btn_set_start_date).setOnClickListener(v -> openStartDatePicker());
+        view.findViewById(R.id.btn_reset_retention).setOnClickListener(v -> openCompassionateResetDialog());
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        refreshAll();
+    }
+
+    private void refreshAll() {
+        if (!isAdded() || repo == null) return;
+        int retDays = repo.getCurrentRetentionDays();
+        int best = repo.getBestRetentionDays();
+        retDaysText.setText(String.valueOf(retDays));
+        retBestText.setText(getString(R.string.best_streak_fmt, best));
+
+        int nextGoal = MILESTONES[MILESTONES.length - 1];
+        for (int m : MILESTONES) {
+            if (retDays < m) { nextGoal = m; break; }
+        }
+        milestoneLabel.setText(getString(R.string.milestone_progress_fmt, retDays, nextGoal));
+        milestoneBar.setMax(nextGoal);
+        milestoneBar.setProgress(Math.min(retDays, nextGoal));
+
+        breathStreakText.setText(getString(R.string.days_count_fmt, repo.getBreathingStreakDays()));
+        totalMinText.setText(getString(R.string.minutes_short_fmt, repo.getTotalBreathMinutes()));
+        breathDaysText.setText(String.valueOf(repo.getDistinctBreathDays()));
+
+        refreshCalendar();
+        refreshRecentSessions();
+        refreshResets();
+    }
+
+    private void refreshCalendar() {
+        String monthName = new DateFormatSymbols(Locale.getDefault()).getMonths()[shownMonth];
+        String cap = monthName.substring(0, 1).toUpperCase(Locale.getDefault()) + monthName.substring(1);
+        monthLabel.setText(cap + " " + shownYear);
+
+        Map<String, DaySummary> map = repo.buildMonthSummaries(shownYear, shownMonth);
+        calendarView.setMonthData(shownYear, shownMonth, map, selectedDayKey);
+        showDayDetail(selectedDayKey, map.get(selectedDayKey));
+    }
+
+    private void showDayDetail(String dayKey, DaySummary s) {
+        if (s == null) {
+            dayDetailText.setText(getString(R.string.day_detail_empty, dayKey));
+            return;
+        }
+        String retState = s.hasRetention ? getString(R.string.day_ret_yes)
+                : (s.hadReset ? getString(R.string.day_ret_reset) : getString(R.string.day_ret_none));
+        int min = Math.round(s.breathSeconds / 60f);
+        String breathState = s.breathSessions > 0
+                ? getString(R.string.day_breath_fmt, s.breathSessions, min)
+                : getString(R.string.day_breath_none);
+        dayDetailText.setText(dayKey + "  •  " + retState + "  •  " + breathState);
+    }
+
+    private void openStartDatePicker() {
+        Calendar cal = Calendar.getInstance();
+        cal.setTimeInMillis(repo.getRetentionStartMs());
+        DatePickerDialog dlg = new DatePickerDialog(
+                requireContext(),
+                (picker, y, m, d) -> {
+                    Calendar picked = Calendar.getInstance();
+                    picked.set(y, m, d, 0, 0, 0);
+                    repo.setRetentionStartDateMs(picked.getTimeInMillis());
+                    PranaWidgetProvider.refreshAll(requireContext());
+                    refreshAll();
+                },
+                cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)
+        );
+        dlg.getDatePicker().setMaxDate(System.currentTimeMillis());
+        dlg.show();
+    }
+
+    private void openCompassionateResetDialog() {
+        View dv = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_reset_retention, null);
+        EditText noteInput = dv.findViewById(R.id.reset_note_input);
+        String[] triggerKeys = new String[]{"stress", "boredom", "fatigue", "late_night", "social_media", "other"};
+        String[] triggerLabels = new String[]{
+                getString(R.string.trig_stress), getString(R.string.trig_boredom),
+                getString(R.string.trig_fatigue), getString(R.string.trig_late_night),
+                getString(R.string.trig_social), getString(R.string.trig_other)
+        };
+        final int[] chosen = new int[]{0};
+
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.reset_dialog_title)
+                .setMessage(R.string.reset_dialog_message)
+                .setSingleChoiceItems(triggerLabels, 0, (d, which) -> chosen[0] = which)
+                .setView(dv)
+                .setNegativeButton(R.string.cancel, null)
+                .setNeutralButton(R.string.reset_only_btn, (d, w) -> {
+                    repo.resetRetentionStreak(triggerKeys[chosen[0]], noteInput.getText().toString().trim());
+                    PranaWidgetProvider.refreshAll(requireContext());
+                    Toast.makeText(requireContext(), R.string.reset_done_msg, Toast.LENGTH_SHORT).show();
+                    refreshAll();
+                })
+                .setPositiveButton(R.string.reset_and_recover_btn, (d, w) -> {
+                    repo.resetRetentionStreak(triggerKeys[chosen[0]], noteInput.getText().toString().trim());
+                    PranaWidgetProvider.refreshAll(requireContext());
+                    refreshAll();
+                    if (getActivity() instanceof MainActivity) {
+                        ((MainActivity) getActivity()).startFlow(TechniqueCatalog.FLOW_QUICK_REDIRECT);
+                    }
+                })
+                .create();
+        dialog.show();
+    }
+
+    private void refreshRecentSessions() {
+        recentSessionsContainer.removeAllViews();
+        List<SessionRecord> list = repo.getSessions();
+        if (list.isEmpty()) {
+            TextView tv = new TextView(requireContext());
+            tv.setText(R.string.no_sessions_yet);
+            tv.setTextColor(0xFF8C92A4);
+            tv.setPadding(0, dp(8), 0, dp(8));
+            recentSessionsContainer.addView(tv);
+            return;
+        }
+        SimpleDateFormat fmt = new SimpleDateFormat("MMM d, HH:mm", Locale.getDefault());
+        LayoutInflater inf = LayoutInflater.from(requireContext());
+        int count = Math.min(list.size(), 8);
+        for (int i = 0; i < count; i++) {
+            SessionRecord r = list.get(i);
+            View row = inf.inflate(R.layout.item_history_row, recentSessionsContainer, false);
+            TextView title = row.findViewById(R.id.hist_title);
+            TextView sub = row.findViewById(R.id.hist_sub);
+            TextView right = row.findViewById(R.id.hist_right);
+
+            title.setText(TechniqueCatalog.getTitleResForId(r.itemId));
+            String score = (r.preScore > 0 && r.postScore > 0)
+                    ? "  •  " + r.preScore + " → " + r.postScore
+                    : "";
+            sub.setText(fmt.format(new Date(r.timestampMs)) + score);
+            right.setText(getString(R.string.minutes_short_fmt, Math.max(1, Math.round(r.durationSec / 60f))));
+            recentSessionsContainer.addView(row);
+        }
+    }
+
+    private void refreshResets() {
+        resetsContainer.removeAllViews();
+        List<RetentionReset> resets = repo.getResets();
+        if (resets.isEmpty()) {
+            TextView tv = new TextView(requireContext());
+            tv.setText(R.string.no_resets_yet);
+            tv.setTextColor(0xFF8C92A4);
+            tv.setPadding(0, dp(8), 0, dp(8));
+            resetsContainer.addView(tv);
+            return;
+        }
+        LayoutInflater inf = LayoutInflater.from(requireContext());
+        int count = Math.min(resets.size(), 5);
+        for (int i = 0; i < count; i++) {
+            RetentionReset rr = resets.get(i);
+            View row = inf.inflate(R.layout.item_history_row, resetsContainer, false);
+            TextView title = row.findViewById(R.id.hist_title);
+            TextView sub = row.findViewById(R.id.hist_sub);
+            TextView right = row.findViewById(R.id.hist_right);
+
+            title.setText(triggerLabelForKey(rr.triggerKey));
+            sub.setText(rr.dayKey + (rr.note.isEmpty() ? "" : "  •  " + rr.note));
+            right.setText(getString(R.string.days_count_fmt, rr.streakBefore));
+            right.setTextColor(0xFFE07A5F);
+            resetsContainer.addView(row);
+        }
+    }
+
+    private int triggerLabelForKey(String key) {
+        switch (key) {
+            case "stress": return R.string.trig_stress;
+            case "boredom": return R.string.trig_boredom;
+            case "fatigue": return R.string.trig_fatigue;
+            case "late_night": return R.string.trig_late_night;
+            case "social_media": return R.string.trig_social;
+            default: return R.string.trig_other;
+        }
+    }
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+}

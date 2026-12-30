@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/oled_black"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="28dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/app_name"
+        android:textColor="@color/text_primary"
+        android:textSize="24sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="@string/lock_subtitle"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/lock_dots"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
+        android:textColor="@color/accent_amber"
+        android:textSize="24sp" />
+
+    <TextView
+        android:id="@+id/lock_error"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="@color/accent_danger"
+        android:textSize="12.5sp" />
+
+    <GridLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:columnCount="3"
+        android:rowCount="4">
+
+        <Button android:id="@+id/key_1" style="@style/Widget.Material3.Button.TextButton" android:layout_width="76dp" android:layout_height="64dp" android:text="@string/digit_1" android:textColor="@color/text_primary" android:textSize="22sp" />
+        <Button android:id="@+id/key_2" style="@style/Widget.Material3.Button.TextButton" android:layout_width="76dp" android:layout_height="64dp" android:text="@string/digit_2" android:textColor="@color/text_primary" android:textSize="22sp" />
+        <Button android:id="@+id/key_3" style="@style/Widget.Material3.Button.TextButton" android:layout_width="76dp" android:layout_height="64dp" android:text="@string/digit_3" android:textColor="@color/text_primary" android:textSize="22sp" />
+        <Button android:id="@+id/key_4" style="@style/Widget.Material3.Button.TextButton" android:layout_width="76dp" android:layout_height="64dp" android:text="@string/digit_4" android:textColor="@color/text_primary" android:textSize="22sp" />
+        <Button android:id="@+id/key_5" style="@style/Widget.Material3.Button.TextButton" android:layout_width="76dp" android:layout_height="64dp" android:text="@string/digit_5" android:textColor="@color/text_primary" android:textSize="22sp" />
+        <Button android:id="@+id/key_6" style="@style/Widget.Material3.Button.TextButton" android:layout_width="76dp" android:layout_height="64dp" android:text="@string/digit_6" android:textColor="@color/text_primary" android:textSize="22sp" />
+        <Button android:id="@+id/key_7" style="@style/Widget.Material3.Button.TextButton" android:layout_width="76dp" android:layout_height="64dp" android:text="@string/digit_7" android:textColor="@color/text_primary" android:textSize="22sp" />
+        <Button android:id="@+id/key_8" style="@style/Widget.Material3.Button.TextButton" android:layout_width="76dp" android:layout_height="64dp" android:text="@string/digit_8" android:textColor="@color/text_primary" android:textSize="22sp" />
+        <Button android:id="@+id/key_9" style="@style/Widget.Material3.Button.TextButton" android:layout_width="76dp" android:layout_height="64dp" android:text="@string/digit_9" android:textColor="@color/text_primary" android:textSize="22sp" />
+        <Button android:id="@+id/btn_lock_biometric" style="@style/Widget.Material3.Button.TextButton" android:layout_width="76dp" android:layout_height="64dp" android:text="@string/lock_bio_short" android:textColor="@color/accent_teal" android:textSize="13sp" />
+        <Button android:id="@+id/key_0" style="@style/Widget.Material3.Button.TextButton" android:layout_width="76dp" android:layout_height="64dp" android:text="@string/digit_0" android:textColor="@color/text_primary" android:textSize="22sp" />
+        <Button android:id="@+id/key_del" style="@style/Widget.Material3.Button.TextButton" android:layout_width="76dp" android:layout_height="64dp" android:text="@string/sym_del" android:textColor="@color/text_secondary" android:textSize="20sp" />
+    </GridLayout>
+</LinearLayout>

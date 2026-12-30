@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="oled_black">#000000</color>
+    <color name="oled_surface">#0E1016</color>
+    <color name="oled_surface_alt">#151822</color>
+    <color name="oled_border">#222634</color>
+    <color name="text_primary">#F2F4F8</color>
+    <color name="text_secondary">#8C92A4</color>
+    <color name="accent_amber">#F5A623</color>
+    <color name="accent_teal">#26C6DA</color>
+    <color name="accent_indigo">#7C83FD</color>
+    <color name="accent_sage">#4CAF87</color>
+    <color name="accent_danger">#E05A5A</color>
+    <color name="night_red">#B83214</color>
+</resources>

@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PranaNox</string>
+    <string name="home_tagline">Energy mastery by day. Deep rest by night.</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_progress">Streaks</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Notifications & Shortcuts -->
+    <string name="notif_channel_session">Active session</string>
+    <string name="notif_channel_session_desc">Keeps breathing audio active while screen is off.</string>
+    <string name="notif_session_active">Session in progress</string>
+    <string name="shortcut_redirect">Redirect</string>
+    <string name="shortcut_redirect_long">Quick Redirect (2 min)</string>
+    <string name="shortcut_sleep">Sleep Flow</string>
+    <string name="shortcut_sleep_long">Deep Sleep Flow</string>
+
+    <!-- Common -->
+    <string name="start">Start</string>
+    <string name="start_now">Start now</string>
+    <string name="start_session">Start session</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="done">Done</string>
+    <string name="skip">Skip</string>
+    <string name="close">Close</string>
+    <string name="pause">Pause</string>
+    <string name="night_mode">Night mode</string>
+    <string name="manage_btn">Manage</string>
+    <string name="browse_all_btn">View all</string>
+    <string name="pin_toggle">Pin favorite</string>
+    <string name="unpin">Unpin</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="continue_btn">Continue</string>
+    <string name="discard_exit">Discard</string>
+    <string name="save_and_exit">Save &amp; exit</string>
+    <string name="sym_minus">−</string>
+    <string name="sym_plus">+</string>
+    <string name="sym_del">⌫</string>
+    <string name="digit_0">0</string>
+    <string name="digit_1">1</string>
+    <string name="digit_2">2</string>
+    <string name="digit_3">3</string>
+    <string name="digit_4">4</string>
+    <string name="digit_5">5</string>
+    <string name="digit_6">6</string>
+    <string name="digit_7">7</string>
+    <string name="digit_8">8</string>
+    <string name="digit_9">9</string>
+
+    <!-- Streaks & Home -->
+    <string name="label_energy_retention">Energy retention</string>
+    <string name="label_breath_streak">Breath streak</string>
+    <string name="days_count_fmt">%1$d d</string>
+    <string name="days_word">days</string>
+    <string name="today_minutes_fmt">Today: %1$d min</string>
+    <string name="minutes_short_fmt">%1$d min</string>
+    <string name="flow_badge_fmt">Flow · %1$d min</string>
+    <string name="quick_redirect_title">Quick Redirect</string>
+    <string name="quick_redirect_sub">2 min · Sigh + Mula Bandha refocus</string>
+    <string name="pinned_section_title">Pinned favorites</string>
+    <string name="all_techniques_section">All practices</string>
+    <string name="pinned_empty_hint">Pin up to 5 favorite techniques or flows from the Library to keep them right here.</string>
+    <string name="pinned_manage_title">Pinned favorites</string>
+    <string name="pinned_manage_sub">Keep up to 5 practices pinned at the top and choose their order.</string>
+    <string name="pinned_manage_hint">Reorder or unpin your favorites</string>
+    <string name="pinned_limit_msg">Maximum 5 pinned favorites. Unpin one first.</string>
+    <string name="need_section_title">What do you need right now?</string>
+    <string name="flows_section_title">Guided sequences</string>
+
+    <!-- Intentions -->
+    <string name="need_transmute">Transmute urge</string>
+    <string name="need_transmute_why">Downshifts acute arousal fast using double-inhale sighs and redirects focus upward with gentle Mula Bandha.</string>
+    <string name="need_energy">Energy &amp; focus</string>
+    <string name="need_energy_why">Wakes the body, clears sluggishness, and channels energy into crisp mental focus before work or study.</string>
+    <string name="need_anxiety">Ease anxiety</string>
+    <string name="need_anxiety_why">Extended exhalations signal safety to the nervous system and settle racing thoughts within two minutes.</string>
+    <string name="need_clarity">Mental clarity</string>
+    <string name="need_clarity_why">Balanced alternate-nostril breathing quiets mental noise and brings calm, centered equilibrium.</string>
+    <string name="need_wind_down">Wind down</string>
+    <string name="need_wind_down_why">Slows heart rate before bed using extended exhale ratios to transition out of daytime tension.</string>
+    <string name="need_deep_sleep">Deep sleep</string>
+    <string name="need_deep_sleep_why">Full nocturnal flow pairing calm breath, progressive Alpha → Theta → Delta binaural drift, and red OLED mode.</string>
+    <string name="guide_recommended">RECOMMENDED</string>
+    <string name="guide_alternative">ALTERNATIVE</string>
+    <string name="guide_single_tech">Guided technique · customize timing</string>
+
+    <!-- Categories & Library -->
+    <string name="library_title">Library</string>
+    <string name="library_search_hint">Search techniques or flows…</string>
+    <string name="library_no_results">No matching practices found.</string>
+    <string name="cat_all">All</string>
+    <string name="cat_transmutation">Transmutation</string>
+    <string name="cat_coherence">Coherence</string>
+    <string name="cat_sleep">Sleep</string>
+    <string name="cat_redirect">Redirect</string>
+
+    <!-- Phases & Session -->
+    <string name="phase_inhale">Inhale</string>
+    <string name="phase_top_up">Top-up</string>
+    <string name="phase_hold_full">Hold</string>
+    <string name="phase_exhale">Exhale</string>
+    <string name="phase_hold_empty">Empty hold</string>
+    <string name="phase_ready">Ready</string>
+    <string name="session_step_fmt">Step %1$d/%2$d · %3$s</string>
+    <string name="session_round_fmt">Round %1$d of %2$d</string>
+    <string name="nostril_left">← Left nostril</string>
+    <string name="nostril_right">Right nostril →</string>
+    <string name="bandha_active_cue">↑ Gentle Mula Bandha</string>
+    <string name="ramp_up_badge">Warm-up round</string>
+    <string name="session_complete_title">Session complete</string>
+    <string name="session_complete_msg">You practiced for %1$s (%2$d rounds). Keep your calm and clarity.</string>
+    <string name="exit_session_title">End session?</string>
+    <string name="exit_session_msg">Would you like to save your progress from this session?</string>
+    <string name="checkin_pre_title">Before you begin</string>
+    <string name="checkin_pre_msg">How calm and centered do you feel right now? (1 low – 5 high)</string>
+    <string name="checkin_post_title">How do you feel now?</string>
+    <string name="checkin_post_msg">Rate your calm and clarity after this practice (1–5).</string>
+
+    <!-- Technique Details -->
+    <string name="detail_when_label">WHEN TO USE</string>
+    <string name="detail_posture_label">POSTURE &amp; FOCUS</string>
+    <string name="level_beginner">Beginner</string>
+    <string name="level_intermediate">Interm.</string>
+    <string name="level_advanced">Advanced</string>
+    <string name="rounds_label">Rounds</string>
+    <string name="est_duration_fmt">Estimated duration: %1$s</string>
+
+    <!-- Techniques -->
+    <string name="tech_142_title">1:4:2 Pranayama</string>
+    <string name="tech_142_sub">Classic retention ratio for energy cultivation</string>
+    <string name="tech_142_purpose">Traditional pranayama ratio combining gentle inhale, sustained internal hold (Kumbhaka), and double-length exhale to refine vital energy and steady the mind.</string>
+    <string name="tech_142_when">Morning practice or whenever you want to channel restless energy into focused drive.</string>
+
+    <string name="tech_nadi_title">Nadi Shodhana</string>
+    <string name="tech_nadi_sub">Alternate nostril balancing breath</string>
+    <string name="tech_nadi_purpose">Rhythmic alternation between left and right nostrils harmonizes alertness and calm, reducing mental chatter before meditation or sleep.</string>
+    <string name="tech_nadi_when">Midday reset, before pranayama, or prior to bedtime wind-down.</string>
+
+    <string name="tech_mula_title">Mula Bandha Cycle</string>
+    <string name="tech_mula_sub">Upward focus breath with pelvic lock cue</string>
+    <string name="tech_mula_purpose">Pairs a smooth inhale and soft internal hold with a subtle pelvic-floor engagement, visualizing warmth rising calmly along the spine.</string>
+    <string name="tech_mula_when">Ideal for redirecting strong impulses or anchoring disciplined daily practice.</string>
+
+    <string name="tech_kapala_title">Kapalabhati (Gentle)</string>
+    <string name="tech_kapala_sub">Energizing rhythmic belly exhales</string>
+    <string name="tech_kapala_purpose">Crisp, active nasal exhalations followed by passive rebounds awaken circulation, sharpen attention, and prepare the body for deeper holds.</string>
+    <string name="tech_kapala_when">Best in the morning on an empty stomach. Avoid right before sleep.</string>
+
+    <string name="tech_box_title">Box Breathing</string>
+    <string name="tech_box_sub">Equal 4-part grounding rhythm</string>
+    <string name="tech_box_purpose">Symmetrical inhale, hold, exhale, and empty pause stabilize attention and restore emotional balance under pressure.</string>
+    <string name="tech_box_when">During stressful moments, meetings, or anytime you need steady composure.</string>
+
+    <string name="tech_coh_title">Resonance Coherence</string>
+    <string name="tech_coh_sub">Balanced ~5.5 breaths/min flow</string>
+    <string name="tech_coh_purpose">Smooth, continuous breathing without holds synchronizes heart-rate variability and fosters effortless calm clarity.</string>
+    <string name="tech_coh_when">Anytime during the day for sustained calm focus.</string>
+
+    <string name="tech_sigh_title">Physiological Sigh</string>
+    <string name="tech_sigh_sub">Double inhale + long releasing exhale</string>
+    <string name="tech_sigh_purpose">Two quick nasal inhales (main breath + small top-up) followed by one long slow exhale rapidly offloads CO₂ and drops acute stress.</string>
+    <string name="tech_sigh_when">Immediate reset for urges, tension spikes, or overwhelm.</string>
+
+    <string name="tech_478_title">4-7-8 Relaxing Breath</string>
+    <string name="tech_478_sub">Deep parasympathetic release</string>
+    <string name="tech_478_purpose">A gentle inhale, calm hold, and slow audible exhale act as a natural tranquilizer for an overactive nervous system.</string>
+    <string name="tech_478_when">Evening wind-down or lying in bed when thoughts keep racing.</string>
+
+    <string name="tech_prog_title">Progressive Sleep Slow</string>
+    <string name="tech_prog_sub">Gradually stretches your exhale toward sleep</string>
+    <string name="tech_prog_purpose">Starts with an easy rhythm and gently lengthens the hold and exhale over each round so your body glides naturally toward sleep.</string>
+    <string name="tech_prog_when">In bed with lights off, paired with Night Mode and Delta/Rain audio.</string>
+
+    <string name="tech_ext_title">Extended Exhale</string>
+    <string name="tech_ext_sub">Simple 1:2 ratio without holds</string>
+    <string name="tech_ext_purpose">No breath-holding stress—just smooth nasal breathing where the exhale lasts twice as long as the inhale.</string>
+    <string name="tech_ext_when">Great when you feel tired or dislike holding your breath.</string>
+
+    <string name="tech_drift_title">Delta Sleep Drift</string>
+    <string name="tech_drift_sub">Long ambient frequency + gentle breath guide</string>
+    <string name="tech_drift_purpose">Combines gentle slow breathing with an Alpha → Theta → Delta binaural descent and soothing undertone designed to fade out as you drift off.</string>
+    <string name="tech_drift_when">At bedtime using stereo headphones for binaural frequencies, or brown noise on speaker.</string>
+
+    <!-- Posture, Tips, Safety -->
+    <string name="posture_seated_spine">Seated upright with relaxed shoulders, chin slightly tucked, hands resting softly.</string>
+    <string name="posture_vishnu_mudra">Seated tall; gently alternate nostrils using thumb and ring finger (Vishnu Mudra).</string>
+    <string name="posture_any_upright">Seated or standing comfortably with an open chest.</string>
+    <string name="posture_any_relaxed">Any relaxed seated or lying position.</string>
+    <string name="posture_lying_or_seated">Lying comfortably on your back or seated in dim light.</string>
+    <string name="posture_lying_dark">Lying down in darkness with Night Mode enabled.</string>
+    <string name="tip_mula_upward">During the hold, engage the pelvic floor lightly (no strain) and rest awareness at the brow center.</string>
+    <string name="tip_nadi_balance">Keep the breath silent, smooth, and unforced as you switch sides.</string>
+    <string name="tip_mula_microcosmic">Inhale drawing attention up the spine; soften the jaw and shoulders on exhale.</string>
+    <string name="tip_kapala_belly">Let the belly snap inward gently on exhale and relax naturally on inhale.</string>
+    <string name="tip_box_steady">Trace the four equal sides mentally to keep attention anchored.</string>
+    <string name="tip_heart_focus">Keep transitions seamless—no pause between inhale and exhale.</string>
+    <string name="tip_sigh_release">Drop your shoulders and jaw completely during the long exhale.</string>
+    <string name="tip_tongue_roof">Rest the tip of your tongue behind the upper front teeth.</string>
+    <string name="tip_prog_let_go">Do not count rigidly once you grow drowsy—just follow the fading pulse.</string>
+    <string name="tip_ext_exhale">Soften your belly and let the air leave quietly without pushing.</string>
+    <string name="tip_drift_headphones">Stereo headphones recommended for progressive binaural beats. Use brown noise or rain on speaker.</string>
+    <string name="safety_long_hold">Practice seated. Never force a hold—shorten times if you feel strain, air hunger, or dizziness.</string>
+    <string name="safety_gentle">Stop immediately and breathe normally if you ever feel lightheaded.</string>
+    <string name="safety_bandha_soft">Use light, comfortable engagement only. Never strain or hold breath past comfort.</string>
+    <string name="safety_kapala">Avoid while lying down, with high blood pressure, or immediately after a heavy meal. Never drive during practice.</string>
+    <string name="safety_sleep">Designed for rest. Never use sleep tracks or breath holds while driving or operating machinery.</string>
+
+    <!-- Flows -->
+    <string name="flow_redirect_title">Quick Redirect</string>
+    <string name="flow_redirect_sub">Physiological Sigh → Mula Bandha refocus</string>
+    <string name="flow_redirect_desc">Fast 2-minute reset to calm acute impulses and redirect energy calmly.</string>
+    <string name="flow_morning_title">Morning Transmutation</string>
+    <string name="flow_morning_sub">Kapalabhati → 1:4:2 → Coherence</string>
+    <string name="flow_morning_desc">Awaken energy, refine it through steady holds, and lock in calm daytime focus.</string>
+    <string name="flow_midday_title">Midday Reset</string>
+    <string name="flow_midday_sub">Nadi Shodhana → Box Breathing</string>
+    <string name="flow_midday_desc">Rebalance attention and clear fatigue halfway through your day.</string>
+    <string name="flow_sleep_title">Deep Sleep Flow</string>
+    <string name="flow_sleep_sub">Nadi Shodhana → 4-7-8 → Progressive Slow</string>
+    <string name="flow_sleep_desc">Full wind-down sequence with automatic Night Mode and progressive Alpha → Delta frequencies.</string>
+
+    <!-- Progress / Calendar -->
+    <string name="progress_title">Streaks &amp; Log</string>
+    <string name="best_streak_fmt">Best: %1$d d</string>
+    <string name="milestone_progress_fmt">Next milestone: %1$d / %2$d days</string>
+    <string name="set_start_date">Set start date</string>
+    <string name="reset_streak_btn">Reset streak</string>
+    <string name="stat_breath_streak">Breath streak</string>
+    <string name="stat_total_min">Total minutes</string>
+    <string name="stat_days_practiced">Active days</string>
+    <string name="prev_month">Previous month</string>
+    <string name="next_month">Next month</string>
+    <string name="wd_mon">M</string>
+    <string name="wd_tue">T</string>
+    <string name="wd_wed">W</string>
+    <string name="wd_thu">T</string>
+    <string name="wd_fri">F</string>
+    <string name="wd_sat">S</string>
+    <string name="wd_sun">S</string>
+    <string name="calendar_legend">Amber ring: retention  ·  Teal dot: breathing  ·  Red dot: reset</string>
+    <string name="day_detail_empty">%1$s · No activity logged</string>
+    <string name="day_ret_yes">Retention active</string>
+    <string name="day_ret_reset">Reset logged</string>
+    <string name="day_ret_none">Before start</string>
+    <string name="day_breath_fmt">%1$d session(s) (%2$d min)</string>
+    <string name="day_breath_none">No breath session</string>
+    <string name="recent_sessions_title">Recent sessions</string>
+    <string name="no_sessions_yet">Complete your first session to build your breathing streak.</string>
+    <string name="reset_log_title">Reflections &amp; triggers</string>
+    <string name="no_resets_yet">No resets logged yet.</string>
+    <string name="reset_dialog_title">Reset with awareness</string>
+    <string name="reset_dialog_message">Progress is never wasted. Log what triggered the slip so you can recognize the pattern next time.</string>
+    <string name="reset_note_hint">Optional short reflection…</string>
+    <string name="reset_only_btn">Reset</string>
+    <string name="reset_and_recover_btn">Reset &amp; breathe</string>
+    <string name="reset_done_msg">Streak reset. Fresh start.</string>
+    <string name="trig_stress">Stress / anxiety</string>
+    <string name="trig_boredom">Boredom</string>
+    <string name="trig_fatigue">Low sleep / fatigue</string>
+    <string name="trig_late_night">Late night scrolling</string>
+    <string name="trig_social">Social media trigger</string>
+    <string name="trig_other">Other</string>
+
+    <!-- Audio & Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="set_section_audio">Sound &amp; frequency</string>
+    <string name="set_section_practice">Practice &amp; comfort</string>
+    <string name="set_section_privacy">Privacy &amp; app</string>
+    <string name="set_cue_mode_title">Breath cue style</string>
+    <string name="set_cue_volume">Cue volume</string>
+    <string name="set_ambient_mode_title">Ambient / sleep sound</string>
+    <string name="set_ambient_volume">Ambient volume</string>
+    <string name="set_haptics">Differentiated haptic pulses</string>
+    <string name="set_bandha_cue">Show Mula Bandha hold cues</string>
+    <string name="set_auto_ramp">Safe warm-up ramp on long holds</string>
+    <string name="set_auto_night">Auto red Night Mode on Sleep</string>
+    <string name="set_auto_dim">Dim screen brightness in Night Mode</string>
+    <string name="set_checkin_prompt">Quick before/after check-in</string>
+    <string name="set_pin_title">Discreet PIN lock</string>
+    <string name="set_biometric">Unlock with fingerprint / biometrics</string>
+    <string name="set_lang_title">Language</string>
+    <string name="lang_system">System default</string>
+    <string name="lang_english">English</string>
+    <string name="lang_spanish">Español</string>
+    <string name="cue_harmonic">Harmonic tone</string>
+    <string name="cue_bowl">Singing bowl</string>
+    <string name="cue_beeps">Soft beeps</string>
+    <string name="cue_vibrate">Vibrate only</string>
+    <string name="cue_silent">Silent (visual)</string>
+    <string name="amb_none">Off</string>
+    <string name="amb_binaural_prog">Alpha → Theta → Delta</string>
+    <string name="amb_binaural_alpha">Alpha binaural (10 Hz)</string>
+    <string name="amb_binaural_theta">Theta binaural (5 Hz)</string>
+    <string name="amb_binaural_delta">Delta binaural (2 Hz)</string>
+    <string name="amb_brown">Brown noise</string>
+    <string name="amb_rain">Soft rain</string>
+    <string name="audio_mixer_title">Live audio mixer</string>
+    <string name="headphones_binaural_note">Binaural frequencies require stereo headphones for full effect.</string>
+
+    <!-- Lock & PIN -->
+    <string name="lock_subtitle">Enter 4-digit PIN</string>
+    <string name="lock_wrong_pin">Incorrect PIN</string>
+    <string name="lock_biometric_subtitle">Unlock PranaNox</string>
+    <string name="lock_use_pin">Use PIN</string>
+    <string name="lock_bio_short">BIO</string>
+    <string name="pin_enabled">Enabled</string>
+    <string name="pin_disabled">Off</string>
+    <string name="pin_set_title">Set 4-digit PIN</string>
+    <string name="pin_change">Change PIN</string>
+    <string name="pin_disable">Disable PIN lock</string>
+    <string name="pin_hint">4 digits</string>
+    <string name="pin_four_digits">Please enter exactly 4 digits.</string>
+    <string name="pin_saved_toast">PIN lock enabled.</string>
+    <string name="pin_disabled_toast">PIN lock disabled.</string>
+    <string name="pin_required_first">Set a 4-digit PIN first as fallback.</string>
+    <string name="biometric_unavailable">Biometrics unavailable on this device.</string>
+
+    <!-- Clear history -->
+    <string name="clear_history_title">Clear all history &amp; streaks</string>
+    <string name="clear_history_msg">This removes all local sessions, reflections, and resets your streak to day 0.</string>
+    <string name="clear_confirm">Clear all</string>
+    <string name="clear_done">History cleared.</string>
+
+    <!-- Widget -->
+    <string name="widget_name">PranaNox (Discreet)</string>
+    <string name="widget_days_fmt">%1$d d</string>
+    <string name="widget_breath_fmt">Breath: %1$d d</string>
+    <string name="widget_btn_redirect">Redirect</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="quick_redirect"
+        android:enabled="true"
+        android:icon="@drawable/ic_shield"
+        android:shortcutShortLabel="@string/shortcut_redirect"
+        android:shortcutLongLabel="@string/shortcut_redirect_long">
+        <intent
+            android:action="com.nitsutech.prananox.ACTION_QUICK_REDIRECT"
+            android:targetPackage="com.nitsutech.prananox"
+            android:targetClass="com.nitsutech.prananox.ui.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="deep_sleep"
+        android:enabled="true"
+        android:icon="@drawable/ic_moon"
+        android:shortcutShortLabel="@string/shortcut_sleep"
+        android:shortcutLongLabel="@string/shortcut_sleep_long">
+        <intent
+            android:action="com.nitsutech.prananox.ACTION_DEEP_SLEEP"
+            android:targetPackage="com.nitsutech.prananox"
+            android:targetClass="com.nitsutech.prananox.ui.MainActivity" />
+    </shortcut>
+</shortcuts>
