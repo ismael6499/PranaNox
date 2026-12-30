@@ -241,6 +241,7 @@ public class SettingsFragment extends Fragment {
 
     public static int cueModeLabel(CueMode mode) {
         switch (mode) {
+            case VOICE_GUIDE: return R.string.cue_voice;
             case HARMONIC: return R.string.cue_harmonic;
             case BOWL: return R.string.cue_bowl;
             case BEEPS: return R.string.cue_beeps;

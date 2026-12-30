@@ -12,6 +12,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
 import com.nitsutech.prananox.R;
@@ -119,6 +120,7 @@ public class HomeFragment extends Fragment {
             View card = inf.inflate(R.layout.item_pinned_card, pinnedContainer, false);
             ImageView icon = card.findViewById(R.id.pinned_icon);
             TextView title = card.findViewById(R.id.pinned_title);
+            TextView purpose = card.findViewById(R.id.pinned_purpose);
             TextView meta = card.findViewById(R.id.pinned_meta);
             View dot = card.findViewById(R.id.pinned_accent_bar);
 
@@ -127,12 +129,15 @@ public class HomeFragment extends Fragment {
             icon.setImageResource(TechniqueCatalog.getIconResForId(id));
             icon.setImageTintList(ColorStateList.valueOf(cat.accentColor));
             title.setText(TechniqueCatalog.getTitleResForId(id));
+            purpose.setTextColor(cat.accentColor);
 
             if (TechniqueCatalog.isFlowId(id)) {
                 FlowSequence f = TechniqueCatalog.getFlow(id);
+                purpose.setText(R.string.tag_guided_flow_short);
                 meta.setText(getString(R.string.flow_badge_fmt, Math.max(1, f.totalDurationSec() / 60)));
             } else {
                 BreathTechnique t = TechniqueCatalog.getTechnique(id);
+                purpose.setText(t.bestForRes);
                 meta.setText(repo.getEffectiveTiming(t).ratioLabel());
             }
 
@@ -147,9 +152,19 @@ public class HomeFragment extends Fragment {
             });
 
             card.setOnLongClickListener(v -> {
-                if (getActivity() instanceof MainActivity) {
-                    ((MainActivity) getActivity()).openPinnedManager();
-                    Toast.makeText(requireContext(), R.string.pinned_manage_hint, Toast.LENGTH_SHORT).show();
+                if (!(getActivity() instanceof MainActivity)) return true;
+                MainActivity act = (MainActivity) getActivity();
+                if (TechniqueCatalog.isFlowId(id)) {
+                    FlowSequence f = TechniqueCatalog.getFlow(id);
+                    new AlertDialog.Builder(requireContext())
+                            .setTitle(f.titleRes)
+                            .setMessage(f.descriptionRes)
+                            .setNeutralButton(R.string.manage_btn, (d, w) -> act.openPinnedManager())
+                            .setNegativeButton(R.string.close, null)
+                            .setPositiveButton(R.string.start_now, (d, w) -> act.startFlow(id))
+                            .show();
+                } else {
+                    act.openTechniqueDetail(id);
                 }
                 return true;
             });

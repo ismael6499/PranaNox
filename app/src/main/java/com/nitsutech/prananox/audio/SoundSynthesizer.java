@@ -104,6 +104,17 @@ public class SoundSynthesizer {
                 default: bowlFreq = 246.94f; break;
             }
             bowlPending = true;
+        } else if (mode == CueMode.HARMONIC || mode == CueMode.VOICE_GUIDE) {
+            // Subtle crisp phase-transition ping so eyes-closed users hear every exact boundary
+            switch (phase) {
+                case INHALE: beepFreq = 392.00f; beepDurationSec = 0.09f; beepAmp = mode == CueMode.VOICE_GUIDE ? 0.14f : 0.24f; break;
+                case INHALE_TOP_UP: beepFreq = 523.25f; beepDurationSec = 0.07f; beepAmp = mode == CueMode.VOICE_GUIDE ? 0.14f : 0.24f; break;
+                case HOLD_FULL: beepFreq = 587.33f; beepDurationSec = 0.11f; beepAmp = mode == CueMode.VOICE_GUIDE ? 0.16f : 0.28f; break;
+                case EXHALE: beepFreq = 329.63f; beepDurationSec = 0.12f; beepAmp = mode == CueMode.VOICE_GUIDE ? 0.13f : 0.24f; break;
+                case HOLD_EMPTY: beepFreq = 246.94f; beepDurationSec = 0.10f; beepAmp = mode == CueMode.VOICE_GUIDE ? 0.11f : 0.20f; break;
+                default: beepFreq = 349.23f; beepDurationSec = 0.08f; beepAmp = 0.16f; break;
+            }
+            beepPending = true;
         } else if (mode == CueMode.BEEPS) {
             switch (phase) {
                 case INHALE: beepFreq = 523.25f; beepDurationSec = 0.11f; beepAmp = 0.36f; break;
@@ -226,7 +237,9 @@ public class SoundSynthesizer {
                 float mTarget = this.targetMasterGain;
 
                 double targetHarmFreq = harmonicTargetFreq(phase, pProg);
-                double targetHarmAmp = (cMode == CueMode.HARMONIC) ? harmonicTargetAmp(phase, pProg) : 0.0;
+                double targetHarmAmp = (cMode == CueMode.HARMONIC)
+                        ? harmonicTargetAmp(phase, pProg)
+                        : (cMode == CueMode.VOICE_GUIDE ? harmonicTargetAmp(phase, pProg) * 0.42 : 0.0);
 
                 for (int i = 0; i < FRAMES_PER_BUFFER; i++) {
                     masterGainCur += (mTarget - masterGainCur) * 0.0018;

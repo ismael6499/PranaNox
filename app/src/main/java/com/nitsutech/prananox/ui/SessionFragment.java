@@ -22,6 +22,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.nitsutech.prananox.R;
 import com.nitsutech.prananox.audio.HapticGuide;
 import com.nitsutech.prananox.audio.SoundSynthesizer;
+import com.nitsutech.prananox.audio.VoiceGuide;
 import com.nitsutech.prananox.data.PranaRepository;
 import com.nitsutech.prananox.data.TechniqueCatalog;
 import com.nitsutech.prananox.engine.BreathingSessionEngine;
@@ -52,6 +53,7 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
     private PranaRepository repo;
     private SoundSynthesizer synth;
     private HapticGuide haptics;
+    private VoiceGuide voiceGuide;
     private BreathingSessionEngine engine;
 
     private String itemId;
@@ -116,6 +118,7 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
         synth = new SoundSynthesizer();
         haptics = new HapticGuide(requireContext());
         haptics.setEnabled(repo.isHapticsEnabled());
+        voiceGuide = new VoiceGuide(requireContext());
 
         Bundle args = requireArguments();
         itemId = args.getString(ARG_ID, TechniqueCatalog.TECH_BOX);
@@ -180,11 +183,13 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
 
         view.findViewById(R.id.btn_session_close).setOnClickListener(v -> requestExitWithConfirm());
         view.findViewById(R.id.btn_session_audio).setOnClickListener(v -> showAudioMixerSheet());
+        cueSummary.setOnClickListener(v -> showAudioMixerSheet());
         pauseBtn.setOnClickListener(v -> {
             if (!sessionStarted) return;
             engine.togglePause();
             boolean paused = engine.isPaused();
             synth.setPaused(paused);
+            if (paused) voiceGuide.stopSpeaking();
             pauseBtn.setImageResource(paused ? R.drawable.ic_play : R.drawable.ic_pause);
         });
         nightBtn.setOnClickListener(v -> applyNightMode(!nightMode));
@@ -202,6 +207,8 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
         if (!isAdded() || sessionStarted) return;
         sessionStarted = true;
         synth.setConfig(activeCue, activeAmbient, repo.getCueVolume(), repo.getAmbientVolume());
+        voiceGuide.setEnabled(activeCue == CueMode.VOICE_GUIDE);
+        voiceGuide.setVolume(repo.getCueVolume());
         synth.start();
         startAudioService();
         engine.start();
@@ -282,10 +289,22 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
 
         if (s.nostril == BreathingSessionEngine.NostrilSide.LEFT) {
             nostrilBadge.setVisibility(View.VISIBLE);
-            nostrilBadge.setText(R.string.nostril_left);
+            if (s.phase == BreathPhase.HOLD_FULL) {
+                nostrilBadge.setText(R.string.nostril_hold_both);
+            } else if (s.phase == BreathPhase.EXHALE) {
+                nostrilBadge.setText(R.string.nostril_exhale_left);
+            } else {
+                nostrilBadge.setText(R.string.nostril_inhale_left);
+            }
         } else if (s.nostril == BreathingSessionEngine.NostrilSide.RIGHT) {
             nostrilBadge.setVisibility(View.VISIBLE);
-            nostrilBadge.setText(R.string.nostril_right);
+            if (s.phase == BreathPhase.HOLD_FULL) {
+                nostrilBadge.setText(R.string.nostril_hold_both);
+            } else if (s.phase == BreathPhase.EXHALE) {
+                nostrilBadge.setText(R.string.nostril_exhale_right);
+            } else {
+                nostrilBadge.setText(R.string.nostril_inhale_right);
+            }
         } else {
             nostrilBadge.setVisibility(View.GONE);
         }
@@ -302,6 +321,33 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
         if (!isAdded()) return;
         synth.triggerPhaseCue(newPhase);
         haptics.pulsePhase(newPhase, bandhaActive);
+        if (activeCue == CueMode.VOICE_GUIDE && voiceGuide != null) {
+            voiceGuide.speak(voiceTextForPhase(newPhase, nostril, bandhaActive));
+        }
+    }
+
+    private String voiceTextForPhase(BreathPhase p, BreathingSessionEngine.NostrilSide nostril, boolean bandhaActive) {
+        if (nostril != BreathingSessionEngine.NostrilSide.NONE) {
+            if (p == BreathPhase.INHALE) {
+                return getString(nostril == BreathingSessionEngine.NostrilSide.LEFT
+                        ? R.string.voice_inhale_left : R.string.voice_inhale_right);
+            }
+            if (p == BreathPhase.HOLD_FULL) {
+                return getString(R.string.voice_hold_both);
+            }
+            if (p == BreathPhase.EXHALE) {
+                return getString(nostril == BreathingSessionEngine.NostrilSide.LEFT
+                        ? R.string.voice_exhale_left : R.string.voice_exhale_right);
+            }
+        }
+        switch (p) {
+            case INHALE: return getString(R.string.phase_inhale);
+            case INHALE_TOP_UP: return getString(R.string.phase_top_up);
+            case HOLD_FULL: return getString(bandhaActive ? R.string.voice_hold_bandha : R.string.phase_hold_full);
+            case EXHALE: return getString(R.string.phase_exhale);
+            case HOLD_EMPTY: return getString(R.string.phase_hold_empty);
+            default: return "";
+        }
     }
 
     @Override
@@ -425,6 +471,10 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
 
     private void applyLiveAudio() {
         synth.setConfig(activeCue, activeAmbient, repo.getCueVolume(), repo.getAmbientVolume());
+        if (voiceGuide != null) {
+            voiceGuide.setEnabled(activeCue == CueMode.VOICE_GUIDE);
+            voiceGuide.setVolume(repo.getCueVolume());
+        }
         updateAudioSummary();
     }
 
@@ -485,6 +535,7 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
     private void cleanupSession() {
         if (engine != null) engine.stop();
         if (synth != null) synth.stop();
+        if (voiceGuide != null) { voiceGuide.shutdown(); voiceGuide = null; }
         if (haptics != null) haptics.cancel();
         stopAudioService();
         if (getActivity() != null) {

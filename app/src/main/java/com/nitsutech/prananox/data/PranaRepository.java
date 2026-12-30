@@ -388,7 +388,7 @@ public class PranaRepository {
     public boolean isRampUpEnabled() { return prefs.getBoolean(KEY_RAMP_UP, true); }
     public void setRampUpEnabled(boolean v) { prefs.edit().putBoolean(KEY_RAMP_UP, v).apply(); }
 
-    public CueMode getCueMode() { return CueMode.fromKey(prefs.getString(KEY_CUE_MODE, CueMode.HARMONIC.key)); }
+    public CueMode getCueMode() { return CueMode.fromKey(prefs.getString(KEY_CUE_MODE, CueMode.VOICE_GUIDE.key)); }
     public void setCueMode(CueMode m) { prefs.edit().putString(KEY_CUE_MODE, m.key).apply(); }
 
     public AmbientMode getAmbientMode() { return AmbientMode.fromKey(prefs.getString(KEY_AMBIENT_MODE, AmbientMode.NONE.key)); }

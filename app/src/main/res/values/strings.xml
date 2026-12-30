@@ -110,6 +110,17 @@
     <string name="session_round_fmt">Round %1$d of %2$d</string>
     <string name="nostril_left">← Left nostril</string>
     <string name="nostril_right">Right nostril →</string>
+    <string name="nostril_inhale_left">← Close right · Inhale left</string>
+    <string name="nostril_inhale_right">Close left · Inhale right →</string>
+    <string name="nostril_exhale_left">← Close right · Exhale left</string>
+    <string name="nostril_exhale_right">Close left · Exhale right →</string>
+    <string name="nostril_hold_both">Close both · Hold</string>
+    <string name="voice_inhale_left">Inhale left</string>
+    <string name="voice_inhale_right">Inhale right</string>
+    <string name="voice_exhale_left">Exhale left</string>
+    <string name="voice_exhale_right">Exhale right</string>
+    <string name="voice_hold_both">Hold both</string>
+    <string name="voice_hold_bandha">Hold, gentle lift</string>
     <string name="bandha_active_cue">↑ Gentle Mula Bandha</string>
     <string name="ramp_up_badge">Warm-up round</string>
     <string name="session_complete_title">Session complete</string>
@@ -203,7 +214,7 @@
 
     <!-- Posture, Tips, Safety -->
     <string name="posture_seated_spine">Seated upright with relaxed shoulders, chin slightly tucked, hands resting softly.</string>
-    <string name="posture_vishnu_mudra">Seated tall; gently alternate nostrils using thumb and ring finger (Vishnu Mudra).</string>
+    <string name="posture_vishnu_mudra">Alternate nostrils with one hand: thumb closes the right nostril, ring finger closes the left. Breathe through one side at a time (never forced).</string>
     <string name="posture_any_upright">Seated or standing comfortably with an open chest.</string>
     <string name="posture_any_relaxed">Any relaxed seated or lying position.</string>
     <string name="posture_lying_or_seated">Lying comfortably on your back or seated in dim light.</string>
@@ -306,6 +317,7 @@
     <string name="lang_system">System default</string>
     <string name="lang_english">English</string>
     <string name="lang_spanish">Español</string>
+    <string name="cue_voice">Voice + tone</string>
     <string name="cue_harmonic">Harmonic tone</string>
     <string name="cue_bowl">Singing bowl</string>
     <string name="cue_beeps">Soft beeps</string>
@@ -365,6 +377,7 @@
     <string name="tag_binaural_sleep">Binaural sleep</string>
     <string name="tag_no_hold">No hold</string>
     <string name="tag_guided_flow">Guided sequence · hands-free</string>
+    <string name="tag_guided_flow_short">Guided flow</string>
     <string name="tod_morning">Morning</string>
     <string name="tod_morning_any">Morning / anytime</string>
     <string name="tod_anytime">Anytime</string>

@@ -110,6 +110,17 @@
     <string name="session_round_fmt">Ronda %1$d de %2$d</string>
     <string name="nostril_left">← Fosa izquierda</string>
     <string name="nostril_right">Fosa derecha →</string>
+    <string name="nostril_inhale_left">← Tapá derecha · Inhalá izq.</string>
+    <string name="nostril_inhale_right">Tapá izquierda · Inhalá der. →</string>
+    <string name="nostril_exhale_left">← Tapá derecha · Exhalá izq.</string>
+    <string name="nostril_exhale_right">Tapá izquierda · Exhalá der. →</string>
+    <string name="nostril_hold_both">Tapá ambas · Mantené</string>
+    <string name="voice_inhale_left">Inhalá izquierda</string>
+    <string name="voice_inhale_right">Inhalá derecha</string>
+    <string name="voice_exhale_left">Exhalá izquierda</string>
+    <string name="voice_exhale_right">Exhalá derecha</string>
+    <string name="voice_hold_both">Mantené</string>
+    <string name="voice_hold_bandha">Mantené suave</string>
     <string name="bandha_active_cue">↑ Mula Bandha suave</string>
     <string name="ramp_up_badge">Ronda de entrada</string>
     <string name="session_complete_title">Sesión completada</string>
@@ -203,7 +214,7 @@
 
     <!-- Posture, Tips, Safety -->
     <string name="posture_seated_spine">Sentado con espalda erguida, hombros relajados y manos apoyadas con suavidad.</string>
-    <string name="posture_vishnu_mudra">Sentado derecho; alterná fosas nasales suavemente con pulgar y anular (Vishnu Mudra).</string>
+    <string name="posture_vishnu_mudra">Usá una mano: pulgar tapa la fosa derecha y anular tapa la izquierda. Respirá por un lado a la vez, suave y sin forzar.</string>
     <string name="posture_any_upright">Sentado o de pie con el pecho abierto y cómodo.</string>
     <string name="posture_any_relaxed">Cualquier postura relajada, sentado o acostado.</string>
     <string name="posture_lying_or_seated">Acostado boca arriba o sentado con luz tenue.</string>
@@ -306,6 +317,7 @@
     <string name="lang_system">Del sistema</string>
     <string name="lang_english">English</string>
     <string name="lang_spanish">Español</string>
+    <string name="cue_voice">Voz + tono suave</string>
     <string name="cue_harmonic">Tono armónico</string>
     <string name="cue_bowl">Cuenco tibetano</string>
     <string name="cue_beeps">Beeps suaves</string>
@@ -365,6 +377,7 @@
     <string name="tag_binaural_sleep">Sueño binaural</string>
     <string name="tag_no_hold">Sin retención</string>
     <string name="tag_guided_flow">Secuencia guiada · manos libres</string>
+    <string name="tag_guided_flow_short">Flujo guiado</string>
     <string name="tod_morning">Mañana</string>
     <string name="tod_morning_any">Mañana / día</string>
     <string name="tod_anytime">Cualquier hora</string>
