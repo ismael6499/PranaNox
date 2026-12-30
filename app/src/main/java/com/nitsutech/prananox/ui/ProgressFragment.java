@@ -1,7 +1,10 @@
 package com.nitsutech.prananox.ui;
 
 import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -39,7 +42,17 @@ public class ProgressFragment extends Fragment {
     private PranaRepository repo;
     private TextView retDaysText;
     private TextView retBestText;
+    private TextView retStartedAtText;
     private TextView milestoneLabel;
+    private final Handler clockHandler = new Handler(Looper.getMainLooper());
+    private final Runnable clockTick = new Runnable() {
+        @Override
+        public void run() {
+            if (!isAdded() || repo == null) return;
+            updateRetentionClockLabels();
+            clockHandler.postDelayed(this, 30000L);
+        }
+    };
     private ProgressBar milestoneBar;
     private TextView breathStreakText;
     private TextView totalMinText;
@@ -68,6 +81,7 @@ public class ProgressFragment extends Fragment {
 
         retDaysText = view.findViewById(R.id.prog_ret_days);
         retBestText = view.findViewById(R.id.prog_ret_best);
+        retStartedAtText = view.findViewById(R.id.prog_ret_started_at);
         milestoneLabel = view.findViewById(R.id.prog_milestone_label);
         milestoneBar = view.findViewById(R.id.prog_milestone_bar);
         breathStreakText = view.findViewById(R.id.prog_breath_streak);
@@ -114,13 +128,32 @@ public class ProgressFragment extends Fragment {
     public void onResume() {
         super.onResume();
         refreshAll();
+        clockHandler.removeCallbacks(clockTick);
+        clockHandler.postDelayed(clockTick, 30000L);
+    }
+
+    @Override
+    public void onPause() {
+        clockHandler.removeCallbacks(clockTick);
+        super.onPause();
+    }
+
+    private void updateRetentionClockLabels() {
+        int retDays = repo.getCurrentRetentionDays();
+        long elapsedMs = repo.getCurrentRetentionElapsedMs();
+        long hours = (elapsedMs / (1000L * 60L * 60L)) % 24L;
+        long mins = (elapsedMs / (1000L * 60L)) % 60L;
+        SimpleDateFormat fmt = new SimpleDateFormat("MMM d, yyyy · HH:mm", Locale.getDefault());
+        String startStr = fmt.format(new Date(repo.getRetentionStartMs()));
+        retDaysText.setText(String.valueOf(retDays));
+        retStartedAtText.setText(getString(R.string.ret_started_at_fmt, hours, mins, startStr));
     }
 
     private void refreshAll() {
         if (!isAdded() || repo == null) return;
         int retDays = repo.getCurrentRetentionDays();
         int best = repo.getBestRetentionDays();
-        retDaysText.setText(String.valueOf(retDays));
+        updateRetentionClockLabels();
         retBestText.setText(getString(R.string.best_streak_fmt, best));
 
         int nextGoal = MILESTONES[MILESTONES.length - 1];
@@ -170,11 +203,21 @@ public class ProgressFragment extends Fragment {
         DatePickerDialog dlg = new DatePickerDialog(
                 requireContext(),
                 (picker, y, m, d) -> {
-                    Calendar picked = Calendar.getInstance();
-                    picked.set(y, m, d, 0, 0, 0);
-                    repo.setRetentionStartDateMs(picked.getTimeInMillis());
-                    PranaWidgetProvider.refreshAll(requireContext());
-                    refreshAll();
+                    TimePickerDialog tp = new TimePickerDialog(
+                            requireContext(),
+                            (timePicker, hour, minute) -> {
+                                Calendar picked = Calendar.getInstance();
+                                picked.set(y, m, d, hour, minute, 0);
+                                picked.set(Calendar.MILLISECOND, 0);
+                                repo.setRetentionStartDateMs(picked.getTimeInMillis());
+                                PranaWidgetProvider.refreshAll(requireContext());
+                                refreshAll();
+                            },
+                            cal.get(Calendar.HOUR_OF_DAY),
+                            cal.get(Calendar.MINUTE),
+                            true
+                    );
+                    tp.show();
                 },
                 cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)
         );

@@ -17,6 +17,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.chip.ChipGroup;
 import com.nitsutech.prananox.R;
 import com.nitsutech.prananox.data.PranaRepository;
@@ -50,6 +51,8 @@ public class LibraryFragment extends Fragment {
         searchInput = view.findViewById(R.id.library_search);
         chipGroup = view.findViewById(R.id.library_chips);
         listContainer = view.findViewById(R.id.library_list_container);
+
+        view.findViewById(R.id.btn_quick_guide).setOnClickListener(v -> showQuickGuideSheet());
 
         searchInput.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -160,14 +163,22 @@ public class LibraryFragment extends Fragment {
         ImageView icon = row.findViewById(R.id.tech_icon);
         TextView title = row.findViewById(R.id.tech_title);
         TextView sub = row.findViewById(R.id.tech_sub);
+        TextView metaTags = row.findViewById(R.id.tech_meta_tags);
         TextView badge = row.findViewById(R.id.tech_badge);
         ImageView pinBtn = row.findViewById(R.id.tech_pin_btn);
 
+        BreathTechnique.TimingPreset eff = repo.getEffectiveTiming(t);
         icon.setImageResource(t.iconRes);
         icon.setImageTintList(ColorStateList.valueOf(t.category.accentColor));
         title.setText(t.titleRes);
         sub.setText(t.subtitleRes);
-        badge.setText(repo.getEffectiveTiming(t).ratioLabel());
+        String tags = getString(t.bestForRes) + "  ·  " + getString(t.timeOfDayRes);
+        if (eff.holdFullSec <= 0.05f && eff.holdEmptySec <= 0.05f) {
+            tags += "  ·  " + getString(R.string.tag_no_hold);
+        }
+        metaTags.setText(tags);
+        metaTags.setTextColor(t.category.accentColor);
+        badge.setText(eff.ratioLabel());
         badge.setTextColor(t.category.accentColor);
 
         updatePinIcon(pinBtn, repo.isPinned(t.id));
@@ -193,6 +204,7 @@ public class LibraryFragment extends Fragment {
         ImageView icon = row.findViewById(R.id.tech_icon);
         TextView title = row.findViewById(R.id.tech_title);
         TextView sub = row.findViewById(R.id.tech_sub);
+        TextView metaTags = row.findViewById(R.id.tech_meta_tags);
         TextView badge = row.findViewById(R.id.tech_badge);
         ImageView pinBtn = row.findViewById(R.id.tech_pin_btn);
 
@@ -200,6 +212,8 @@ public class LibraryFragment extends Fragment {
         icon.setImageTintList(ColorStateList.valueOf(f.category.accentColor));
         title.setText(f.titleRes);
         sub.setText(f.subtitleRes);
+        metaTags.setText(getString(R.string.tag_guided_flow));
+        metaTags.setTextColor(f.category.accentColor);
         badge.setText(getString(R.string.flow_badge_fmt, Math.max(1, f.totalDurationSec() / 60)));
         badge.setTextColor(f.category.accentColor);
 
@@ -219,6 +233,71 @@ public class LibraryFragment extends Fragment {
             }
         });
         listContainer.addView(row);
+    }
+
+    private void showQuickGuideSheet() {
+        BottomSheetDialog dialog = new BottomSheetDialog(requireContext(), R.style.Theme_PranaNox_Sheet);
+        View sv = LayoutInflater.from(requireContext()).inflate(R.layout.sheet_quick_guide, null);
+        LinearLayout rows = sv.findViewById(R.id.quick_guide_rows);
+        sv.findViewById(R.id.quick_guide_close).setOnClickListener(v -> dialog.dismiss());
+
+        addGuideRow(rows, dialog, R.string.qg_urge_label, R.string.qg_urge_pick,
+                BreathCategory.REDIRECT.accentColor, TechniqueCatalog.FLOW_QUICK_REDIRECT, true);
+        addGuideRow(rows, dialog, R.string.qg_transmute_label, R.string.qg_transmute_pick,
+                BreathCategory.TRANSMUTATION.accentColor, TechniqueCatalog.TECH_142_PRANAYAMA, false);
+        addGuideRow(rows, dialog, R.string.qg_focus_label, R.string.qg_focus_pick,
+                BreathCategory.COHERENCE.accentColor, TechniqueCatalog.TECH_BOX, false);
+        addGuideRow(rows, dialog, R.string.qg_balance_label, R.string.qg_balance_pick,
+                BreathCategory.TRANSMUTATION.accentColor, TechniqueCatalog.TECH_NADI_SHODHANA, false);
+        addGuideRow(rows, dialog, R.string.qg_sleep_hold_label, R.string.qg_sleep_hold_pick,
+                BreathCategory.SLEEP.accentColor, TechniqueCatalog.TECH_478, false);
+        addGuideRow(rows, dialog, R.string.qg_sleep_deep_label, R.string.qg_sleep_deep_pick,
+                BreathCategory.SLEEP.accentColor, TechniqueCatalog.TECH_678, false);
+        addGuideRow(rows, dialog, R.string.qg_sleep_nohold_label, R.string.qg_sleep_nohold_pick,
+                BreathCategory.SLEEP.accentColor, TechniqueCatalog.TECH_711, false);
+        addGuideRow(rows, dialog, R.string.qg_custom_label, R.string.qg_custom_pick,
+                BreathCategory.COHERENCE.accentColor, TechniqueCatalog.TECH_CUSTOM, false);
+
+        dialog.setContentView(sv);
+        dialog.show();
+    }
+
+    private void addGuideRow(LinearLayout parent, BottomSheetDialog dialog,
+                             int needRes, int pickRes, int color, String targetId, boolean isFlow) {
+        LinearLayout card = new LinearLayout(requireContext());
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_card_oled);
+        int pad = dp(12);
+        card.setPadding(pad, pad, pad, pad);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(8);
+        card.setLayoutParams(lp);
+        card.setClickable(true);
+        card.setFocusable(true);
+
+        TextView need = new TextView(requireContext());
+        need.setText(needRes);
+        need.setTextColor(0xFFF2F4F8);
+        need.setTextSize(13.5f);
+        need.setTypeface(need.getTypeface(), android.graphics.Typeface.BOLD);
+
+        TextView pick = new TextView(requireContext());
+        pick.setText(pickRes);
+        pick.setTextColor(color);
+        pick.setTextSize(12f);
+        pick.setPadding(0, dp(2), 0, 0);
+
+        card.addView(need);
+        card.addView(pick);
+        card.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (!(getActivity() instanceof MainActivity)) return;
+            MainActivity act = (MainActivity) getActivity();
+            if (isFlow) act.startFlow(targetId);
+            else act.openTechniqueDetail(targetId);
+        });
+        parent.addView(card);
     }
 
     private void updatePinIcon(ImageView iv, boolean pinned) {

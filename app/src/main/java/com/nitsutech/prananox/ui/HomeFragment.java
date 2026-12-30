@@ -27,6 +27,7 @@ import java.util.List;
 public class HomeFragment extends Fragment {
     private PranaRepository repo;
     private TextView retDaysText;
+    private TextView retElapsedText;
     private TextView breathStreakText;
     private TextView todayMinText;
     private LinearLayout pinnedContainer;
@@ -47,6 +48,7 @@ public class HomeFragment extends Fragment {
         repo = PranaRepository.getInstance(requireContext());
 
         retDaysText = view.findViewById(R.id.home_ret_days);
+        retElapsedText = view.findViewById(R.id.home_ret_elapsed);
         breathStreakText = view.findViewById(R.id.home_breath_streak);
         todayMinText = view.findViewById(R.id.home_today_min);
         pinnedContainer = view.findViewById(R.id.home_pinned_container);
@@ -91,10 +93,14 @@ public class HomeFragment extends Fragment {
     public void refreshDynamic() {
         if (!isAdded() || repo == null) return;
         int retDays = repo.getCurrentRetentionDays();
+        long elapsedMs = repo.getCurrentRetentionElapsedMs();
+        long hours = (elapsedMs / (1000L * 60L * 60L)) % 24L;
+        long mins = (elapsedMs / (1000L * 60L)) % 60L;
         int bStreak = repo.getBreathingStreakDays();
         int todayMin = repo.getTodayBreathMinutes();
 
         retDaysText.setText(getString(R.string.days_count_fmt, retDays));
+        retElapsedText.setText(getString(R.string.ret_elapsed_hm_fmt, hours, mins));
         breathStreakText.setText(getString(R.string.days_count_fmt, bStreak));
         todayMinText.setText(getString(R.string.today_minutes_fmt, todayMin));
         rebuildPinned();

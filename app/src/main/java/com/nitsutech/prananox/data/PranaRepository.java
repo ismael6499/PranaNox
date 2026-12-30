@@ -76,7 +76,7 @@ public class PranaRepository {
 
     private void ensureDefaults() {
         if (!prefs.contains(KEY_RETENTION_START)) {
-            prefs.edit().putLong(KEY_RETENTION_START, startOfDayMs(System.currentTimeMillis())).apply();
+            prefs.edit().putLong(KEY_RETENTION_START, System.currentTimeMillis()).apply();
         }
         if (!prefs.contains(KEY_PINNED)) {
             List<String> defaults = new ArrayList<>();
@@ -208,14 +208,15 @@ public class PranaRepository {
 
     // --- Retention Streak (Discreet Energy Discipline) ---
     public long getRetentionStartMs() {
-        return prefs.getLong(KEY_RETENTION_START, startOfDayMs(System.currentTimeMillis()));
+        return prefs.getLong(KEY_RETENTION_START, System.currentTimeMillis());
+    }
+
+    public long getCurrentRetentionElapsedMs() {
+        return Math.max(0L, System.currentTimeMillis() - getRetentionStartMs());
     }
 
     public int getCurrentRetentionDays() {
-        long start = startOfDayMs(getRetentionStartMs());
-        long today = startOfDayMs(System.currentTimeMillis());
-        long diff = Math.max(0L, today - start);
-        int days = (int) TimeUnit.MILLISECONDS.toDays(diff);
+        int days = (int) TimeUnit.MILLISECONDS.toDays(getCurrentRetentionElapsedMs());
         if (days > getBestRetentionDays()) {
             prefs.edit().putInt(KEY_RETENTION_BEST, days).apply();
         }
@@ -226,8 +227,8 @@ public class PranaRepository {
         return prefs.getInt(KEY_RETENTION_BEST, 0);
     }
 
-    public void setRetentionStartDateMs(long dateMs) {
-        long clean = Math.min(startOfDayMs(System.currentTimeMillis()), startOfDayMs(dateMs));
+    public void setRetentionStartDateMs(long dateTimeMs) {
+        long clean = Math.min(System.currentTimeMillis(), Math.max(0L, dateTimeMs));
         prefs.edit().putLong(KEY_RETENTION_START, clean).apply();
         getCurrentRetentionDays();
     }
@@ -242,7 +243,7 @@ public class PranaRepository {
         saveResets(resets);
         prefs.edit()
                 .putInt(KEY_RETENTION_BEST, best)
-                .putLong(KEY_RETENTION_START, startOfDayMs(now))
+                .putLong(KEY_RETENTION_START, now)
                 .apply();
     }
 
@@ -462,7 +463,7 @@ public class PranaRepository {
                 .remove(KEY_SESSIONS)
                 .remove(KEY_RESETS)
                 .putInt(KEY_RETENTION_BEST, 0)
-                .putLong(KEY_RETENTION_START, startOfDayMs(System.currentTimeMillis()))
+                .putLong(KEY_RETENTION_START, System.currentTimeMillis())
                 .apply();
     }
 

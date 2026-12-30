@@ -167,9 +167,24 @@
     <string name="tech_sigh_when">Alivio inmediato ante impulsos, ansiedad o sobrecarga.</string>
 
     <string name="tech_478_title">Respiración 4-7-8</string>
-    <string name="tech_478_sub">Relajación parasimpática profunda</string>
+    <string name="tech_478_sub">Clásica 4-7-8 (Interm.) · Inicio suave 4-5-6</string>
     <string name="tech_478_purpose">Inhalación suave, retención serena y exhalación lenta que preparan el sistema nervioso para descansar.</string>
     <string name="tech_478_when">Al caer la noche o en la cama cuando la mente sigue dando vueltas.</string>
+
+    <string name="tech_678_title">Noche Profunda 6-7-8</string>
+    <string name="tech_678_sub">Ritmo más largo y lento para dormir profundo</string>
+    <string name="tech_678_purpose">Una variante más pausada que la 4-7-8 para soltar tensión física y caer más despacio hacia el descanso.</string>
+    <string name="tech_678_when">Cuando la 4-7-8 ya te queda cómoda y buscás un ciclo más lento.</string>
+
+    <string name="tech_711_title">Calma 7-11</string>
+    <string name="tech_711_sub">Exhalación profunda sin retener el aire</string>
+    <string name="tech_711_purpose">Técnica muy usada sin pausas donde exhalás bastante más largo que lo que inhalás: frena la ansiedad y ayuda a dormir sin incomodidad.</string>
+    <string name="tech_711_when">Noches con ansiedad o cuando retener el aire te resulta incómodo.</string>
+
+    <string name="tech_custom_title">Mi Ritmo Libre</string>
+    <string name="tech_custom_sub">Guardá tu propia proporción (arranca en 6-8-7)</string>
+    <string name="tech_custom_purpose">Tu espacio personal: ajustá inhalación, pausa, exhalación, vacío y rondas a gusto (ej. 6-8-7, 6-7-8, 4-8-8).</string>
+    <string name="tech_custom_when">Cuando quieras probar o guardar una respiración específica.</string>
 
     <string name="tech_prog_title">Desaceleración Sueño</string>
     <string name="tech_prog_sub">Alarga la exhalación gradualmente</string>
@@ -203,6 +218,8 @@
     <string name="tip_tongue_roof">Apoyá la punta de la lengua suavemente detrás de los dientes superiores.</string>
     <string name="tip_prog_let_go">Cuando te dé sueño dejá de contar: solo seguí el pulso cada vez más lento.</string>
     <string name="tip_ext_exhale">Aflojá el abdomen y dejá salir el aire en silencio sin empujar.</string>
+    <string name="tip_711_smooth">No te quedes sin aire: si 7-11 se siente largo, bajá a Inicial (5-8) y relajá los hombros.</string>
+    <string name="tip_custom_edit">Usá los botones −/+ de abajo para poner 6-8-7 o el ritmo que quieras; se guarda solo.</string>
     <string name="tip_drift_headphones">Auriculares estéreo recomendados para binaurales. En altavoz conviene ruido marrón o lluvia.</string>
     <string name="safety_long_hold">Practicá sentado. Nunca fuerces la retención: acortá los tiempos si sentís presión o mareo.</string>
     <string name="safety_gentle">Frená y respirá normal si sentís mareo o incomodidad.</string>
@@ -228,7 +245,9 @@
     <string name="progress_title">Rachas y registro</string>
     <string name="best_streak_fmt">Mejor: %1$d d</string>
     <string name="milestone_progress_fmt">Próximo hito: %1$d / %2$d días</string>
-    <string name="set_start_date">Fecha de inicio</string>
+    <string name="set_start_date">Fecha y hora de inicio</string>
+    <string name="ret_elapsed_hm_fmt">%1$dh %2$dm</string>
+    <string name="ret_started_at_fmt">%1$dh %2$dm · Inicio %3$s</string>
     <string name="reset_streak_btn">Reiniciar racha</string>
     <string name="stat_breath_streak">Racha resp.</string>
     <string name="stat_total_min">Minutos totales</string>
@@ -325,6 +344,49 @@
     <string name="clear_history_msg">Esto borra todas las sesiones, notas y vuelve tu racha a día 0.</string>
     <string name="clear_confirm">Borrar todo</string>
     <string name="clear_done">Historial borrado.</string>
+
+    <!-- Quick Guide & Purpose Tags -->
+    <string name="quick_guide_btn">¿Cuál elijo?</string>
+    <string name="quick_guide_title">Guía rápida: ¿Cuál me sirve más?</string>
+    <string name="quick_guide_rule">Regla simple: retención larga = energía y transmutación · tiempos iguales = equilibrio y foco · exhalación larga = calma y sueño.</string>
+    <string name="tag_transmute_energy">Transmutar energía</string>
+    <string name="tag_balance_mind">Equilibrar mente</string>
+    <string name="tag_redirect_upward">Redirigir hacia arriba</string>
+    <string name="tag_activate_body">Activar y despertar</string>
+    <string name="tag_steady_focus">Foco estable</string>
+    <string name="tag_calm_flow">Claridad serena</string>
+    <string name="tag_custom_rhythm">Ritmo editable</string>
+    <string name="tag_stop_urge">Frenar impulso / estrés</string>
+    <string name="tag_fall_asleep">Dormir rápido</string>
+    <string name="tag_deep_sleep">Sueño profundo</string>
+    <string name="tag_anxiety_sleep">Ansiedad y sueño</string>
+    <string name="tag_drift_sleep">Ir cayendo al sueño</string>
+    <string name="tag_gentle_calm">Bajar revoluciones</string>
+    <string name="tag_binaural_sleep">Sueño binaural</string>
+    <string name="tag_no_hold">Sin retención</string>
+    <string name="tag_guided_flow">Secuencia guiada · manos libres</string>
+    <string name="tod_morning">Mañana</string>
+    <string name="tod_morning_any">Mañana / día</string>
+    <string name="tod_anytime">Cualquier hora</string>
+    <string name="tod_urgent">Al instante</string>
+    <string name="tod_evening">Tarde-noche</string>
+    <string name="tod_bedtime">Para dormir</string>
+    <string name="qg_urge_label">Impulso fuerte o tensión repentina</string>
+    <string name="qg_urge_pick">→ Redirección rápida (flujo 2 min)</string>
+    <string name="qg_transmute_label">Transmutar y refinar energía vital</string>
+    <string name="qg_transmute_pick">→ Pranayama 1:4:2 (retención + Mula Bandha)</string>
+    <string name="qg_focus_label">Necesito foco claro y calma ahora</string>
+    <string name="qg_focus_pick">→ Respiración Cuadrada (4-4-4-4 igual)</string>
+    <string name="qg_balance_label">Mente dispersa o acelerada</string>
+    <string name="qg_balance_pick">→ Nadi Shodhana (fosas alternas)</string>
+    <string name="qg_sleep_hold_label">Clásica para dormir con retención</string>
+    <string name="qg_sleep_hold_pick">→ Respiración 4-7-8</string>
+    <string name="qg_sleep_deep_label">Ritmo más lento y profundo antes de dormir</string>
+    <string name="qg_sleep_deep_pick">→ Noche Profunda 6-7-8</string>
+    <string name="qg_sleep_nohold_label">Ansiedad o dormir (sin retener el aire)</string>
+    <string name="qg_sleep_nohold_pick">→ Calma 7-11</string>
+    <string name="qg_custom_label">Probar 6-8-7 o tu propio ritmo</string>
+    <string name="qg_custom_pick">→ Mi Ritmo Libre</string>
 
     <!-- Widget -->
     <string name="widget_name">PranaNox (Discreto)</string>

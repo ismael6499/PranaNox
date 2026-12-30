@@ -11,10 +11,10 @@ Discreet, 100% offline Android app (pure Java) for **conscious pranayama breathi
   - *Progressive Alpha → Theta → Delta binaural beats* (headphones recommended)
   - *Brown noise* & *organic soft rain*
   - Differentiated haptic vibration patterns for eyes-closed practice
-- **Guided Library & Sequences (Flows)** — 11 breathing techniques (1:4:2 Pranayama, Nadi Shodhana with L/R nostril indicator, Mula Bandha Cycle, Kapalabhati, Box Breathing, Resonance Coherence, Physiological Sigh, 4-7-8, Progressive Sleep Slowdown, Extended Exhale, Delta Sleep Drift) and 4 chained multi-step flows (*Quick Redirect*, *Morning Transmutation*, *Midday Reset*, *Deep Sleep Flow*).
+- **Guided Library & Sequences (Flows)** — 14 breathing techniques (1:4:2 Pranayama, Nadi Shodhana with L/R nostril indicator, Mula Bandha Cycle, Kapalabhati, Box Breathing, Resonance Coherence, Custom Rhythm, Physiological Sigh, 4-7-8, 6-7-8 Deep Night, 7-11 Calming Breath, Progressive Sleep Slowdown, Extended Exhale, Delta Sleep Drift) with purpose/time-of-day pills, a 1-tap *Which one?* quick guide sheet, and 4 chained multi-step flows (*Quick Redirect*, *Morning Transmutation*, *Midday Reset*, *Deep Sleep Flow*).
 - **Pinned Favorites (WhatsApp-style)** — Pin up to 5 techniques or flows to the top of Home and Library with custom ordering.
 - **"What do you need right now?" Assistant** — Intention-based guide recommending the right practice for the moment.
-- **Dual Streak Tracker & Calendar** — Discreet *Energy Retention* counter with milestones, compassionate reset reflection log, and *Breathing Streak* overlaid on a custom monthly calendar.
+- **Dual Streak Tracker & Calendar** — Discreet *Energy Retention* counter with exact start date/hour/minute picker, live days/hours/minutes elapsed, milestones, compassionate reset reflection log, and *Breathing Streak* overlaid on a custom monthly calendar.
 - **Privacy & Convenience** — Optional 4-digit PIN / biometric lock, English & Spanish i18n, discreet Home Screen widget with 1-tap *Redirect* launch, and foreground audio service for screen-off sleep sessions.
 
 ## Build

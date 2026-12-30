@@ -53,6 +53,8 @@ public class BreathTechnique {
     public final BreathCategory category;
     public final int titleRes;
     public final int subtitleRes;
+    public final int bestForRes;
+    public final int timeOfDayRes;
     public final int purposeRes;
     public final int whenToUseRes;
     public final int postureRes;
@@ -69,7 +71,8 @@ public class BreathTechnique {
     public final TimingPreset advanced;
 
     public BreathTechnique(String id, BreathCategory category,
-                           int titleRes, int subtitleRes, int purposeRes,
+                           int titleRes, int subtitleRes, int bestForRes, int timeOfDayRes,
+                           int purposeRes,
                            int whenToUseRes, int postureRes, int bandhaTipRes, int safetyRes,
                            int iconRes, boolean supportsBandha, boolean alternateNostril,
                            boolean progressiveSlowdown, boolean isSleepDrift,
@@ -79,6 +82,8 @@ public class BreathTechnique {
         this.category = category;
         this.titleRes = titleRes;
         this.subtitleRes = subtitleRes;
+        this.bestForRes = bestForRes;
+        this.timeOfDayRes = timeOfDayRes;
         this.purposeRes = purposeRes;
         this.whenToUseRes = whenToUseRes;
         this.postureRes = postureRes;
