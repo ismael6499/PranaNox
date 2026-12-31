@@ -34,6 +34,8 @@ import com.nitsutech.prananox.model.BreathTechnique.TimingPreset;
 import com.nitsutech.prananox.model.CueMode;
 import com.nitsutech.prananox.model.FlowSequence;
 import com.nitsutech.prananox.model.SessionRecord;
+import com.nitsutech.prananox.model.VoiceGender;
+import com.nitsutech.prananox.model.VoiceTimingMode;
 import com.nitsutech.prananox.service.SessionAudioService;
 import com.nitsutech.prananox.ui.view.BreathingOrbView;
 import com.nitsutech.prananox.widget.PranaWidgetProvider;
@@ -49,6 +51,7 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
     private static final String ARG_EX = "arg_ex";
     private static final String ARG_HE = "arg_he";
     private static final String ARG_ROUNDS = "arg_rounds";
+    private static final String ARG_RESCUE_MODE = "arg_rescue_mode";
 
     private PranaRepository repo;
     private SoundSynthesizer synth;
@@ -61,6 +64,9 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
     private BreathCategory category = BreathCategory.COHERENCE;
     private CueMode activeCue;
     private AmbientMode activeAmbient;
+    private VoiceGender activeGender;
+    private VoiceTimingMode activeTiming;
+    private boolean rescueMode = false;
     private boolean nightMode = false;
     private float originalBrightness = -1f;
     private int preScore = 0;
@@ -96,10 +102,15 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
     }
 
     public static SessionFragment forFlow(String flowId) {
+        return forFlow(flowId, false);
+    }
+
+    public static SessionFragment forFlow(String flowId, boolean rescueMode) {
         SessionFragment f = new SessionFragment();
         Bundle b = new Bundle();
         b.putString(ARG_ID, flowId);
         b.putBoolean(ARG_IS_FLOW, true);
+        b.putBoolean(ARG_RESCUE_MODE, rescueMode);
         f.setArguments(b);
         return f;
     }
@@ -123,6 +134,7 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
         Bundle args = requireArguments();
         itemId = args.getString(ARG_ID, TechniqueCatalog.TECH_BOX);
         isFlow = args.getBoolean(ARG_IS_FLOW, false);
+        rescueMode = args.getBoolean(ARG_RESCUE_MODE, false);
 
         rootBg = view.findViewById(R.id.session_root);
         orbView = view.findViewById(R.id.session_orb);
@@ -139,8 +151,15 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
 
         activeCue = repo.getCueMode();
         activeAmbient = repo.getAmbientMode();
+        activeGender = repo.getVoiceGender();
+        activeTiming = repo.getVoiceTimingMode();
+        voiceGuide.setGender(activeGender);
 
-        engine = new BreathingSessionEngine(this, repo.isRampUpEnabled(), repo.isBandhaCueEnabled());
+        engine = new BreathingSessionEngine(this,
+                repo.isRampUpEnabled(),
+                repo.isBandhaCueEnabled(),
+                repo.isPrepareEnabled(),
+                activeTiming);
         if (isFlow) {
             FlowSequence flow = TechniqueCatalog.getFlow(itemId);
             if (flow != null) {
@@ -196,7 +215,7 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
 
         requireActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-        if (repo.isCheckInPromptEnabled() && !nightMode) {
+        if (repo.isCheckInPromptEnabled() && !nightMode && !rescueMode) {
             promptScoreDialog(true, this::beginSession);
         } else {
             beginSession();
@@ -270,9 +289,17 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
     @Override
     public void onTick(BreathingSessionEngine.Snapshot s) {
         if (!isAdded()) return;
-        String phaseText = phaseLabel(s.phase);
-        String remText = String.valueOf(Math.max(1, (int) Math.ceil(s.phaseRemainingSec)));
-        orbView.updateState(s.orbScale, s.phaseProgress, s.phase, s.bandhaCueActive, remText, phaseText);
+        if (s.phase == BreathPhase.PREPARE) {
+            String prepSec = String.valueOf(Math.max(1, (int) Math.ceil(s.phaseRemainingSec)));
+            orbView.updateState(s.orbScale, s.phaseProgress, s.phase, false, prepSec, getString(R.string.phase_prepare));
+        } else if (s.phase == BreathPhase.TRANSITION_GAP) {
+            String nextTxt = s.upcomingPhase != null ? phaseLabel(s.upcomingPhase) : "";
+            orbView.updateState(s.orbScale, 0f, s.phase, s.bandhaCueActive, "·", nextTxt);
+        } else {
+            String phaseText = phaseLabel(s.phase);
+            String remText = String.valueOf(Math.max(1, (int) Math.ceil(s.phaseRemainingSec)));
+            orbView.updateState(s.orbScale, s.phaseProgress, s.phase, s.bandhaCueActive, remText, phaseText);
+        }
         synth.updateBreathState(s.phase, s.phaseProgress, s.sessionProgress);
 
         if (s.wholeSecondChanged > 0) {
@@ -317,16 +344,68 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
     }
 
     @Override
-    public void onPhaseChanged(BreathPhase newPhase, BreathingSessionEngine.NostrilSide nostril, boolean bandhaActive) {
+    public void onPrepareStarted() {
         if (!isAdded()) return;
-        synth.triggerPhaseCue(newPhase);
-        haptics.pulsePhase(newPhase, bandhaActive);
         if (activeCue == CueMode.VOICE_GUIDE && voiceGuide != null) {
-            voiceGuide.speak(voiceTextForPhase(newPhase, nostril, bandhaActive));
+            voiceGuide.speakClip("prepare", getString(R.string.phase_prepare));
         }
     }
 
-    private String voiceTextForPhase(BreathPhase p, BreathingSessionEngine.NostrilSide nostril, boolean bandhaActive) {
+    @Override
+    public void onPreCue(BreathPhase upcomingPhase, BreathingSessionEngine.NostrilSide upcomingNostril,
+                         boolean upcomingBandha, int upcomingRound) {
+        if (!isAdded()) return;
+        if (activeCue == CueMode.VOICE_GUIDE && voiceGuide != null) {
+            boolean detailed = upcomingRound <= 2;
+            String clipKey = clipKeyForPhase(upcomingPhase, upcomingNostril, upcomingBandha, detailed);
+            voiceGuide.speakClip(clipKey, fallbackTextForPhase(upcomingPhase, upcomingNostril, upcomingBandha));
+        }
+    }
+
+    @Override
+    public void onPhaseChanged(BreathPhase newPhase, BreathingSessionEngine.NostrilSide nostril,
+                               boolean bandhaActive, int roundInStep) {
+        if (!isAdded()) return;
+        synth.triggerPhaseCue(newPhase);
+        haptics.pulsePhase(newPhase, bandhaActive);
+        if (activeCue == CueMode.VOICE_GUIDE && voiceGuide != null
+                && activeTiming == VoiceTimingMode.IMMEDIATE) {
+            boolean detailed = roundInStep <= 2;
+            String clipKey = clipKeyForPhase(newPhase, nostril, bandhaActive, detailed);
+            voiceGuide.speakClip(clipKey, fallbackTextForPhase(newPhase, nostril, bandhaActive));
+        }
+    }
+
+    private String clipKeyForPhase(BreathPhase p, BreathingSessionEngine.NostrilSide nostril,
+                                   boolean bandhaActive, boolean detailed) {
+        if (nostril != BreathingSessionEngine.NostrilSide.NONE) {
+            if (p == BreathPhase.INHALE) {
+                if (detailed) {
+                    return nostril == BreathingSessionEngine.NostrilSide.LEFT ? "inhale_left_long" : "inhale_right_long";
+                }
+                return nostril == BreathingSessionEngine.NostrilSide.LEFT ? "left_short" : "right_short";
+            }
+            if (p == BreathPhase.HOLD_FULL) {
+                return detailed ? "hold_both_long" : "hold";
+            }
+            if (p == BreathPhase.EXHALE) {
+                if (detailed) {
+                    return nostril == BreathingSessionEngine.NostrilSide.LEFT ? "exhale_left_long" : "exhale_right_long";
+                }
+                return nostril == BreathingSessionEngine.NostrilSide.LEFT ? "exhale_left_short" : "exhale_right_short";
+            }
+        }
+        switch (p) {
+            case INHALE: return "inhale";
+            case INHALE_TOP_UP: return "top_up";
+            case HOLD_FULL: return (bandhaActive && detailed) ? "hold_bandha" : "hold";
+            case EXHALE: return "exhale";
+            case HOLD_EMPTY: return "hold_empty";
+            default: return "";
+        }
+    }
+
+    private String fallbackTextForPhase(BreathPhase p, BreathingSessionEngine.NostrilSide nostril, boolean bandhaActive) {
         if (nostril != BreathingSessionEngine.NostrilSide.NONE) {
             if (p == BreathPhase.INHALE) {
                 return getString(nostril == BreathingSessionEngine.NostrilSide.LEFT
@@ -355,7 +434,18 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
         if (!isAdded()) return;
         synth.triggerSessionCompleteBell();
         haptics.pulseComplete();
+        if (activeCue == CueMode.VOICE_GUIDE && voiceGuide != null) {
+            voiceGuide.speakClip("complete", getString(R.string.session_complete_title));
+        }
         synth.beginFadeOut();
+        if (rescueMode) {
+            saveCompletedRecord(elapsedSec, roundsCompleted, 0);
+            cleanupSession();
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).openRescueComplete();
+            }
+            return;
+        }
         if (repo.isCheckInPromptEnabled() && !nightMode) {
             promptScoreDialog(false, post -> {
                 saveCompletedRecord(elapsedSec, roundsCompleted, post);
@@ -420,12 +510,18 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
         View sv = LayoutInflater.from(requireContext()).inflate(R.layout.sheet_audio_mixer, null);
         TextView cueLabel = sv.findViewById(R.id.mix_cue_val);
         TextView ambLabel = sv.findViewById(R.id.mix_amb_val);
+        TextView genderLabel = sv.findViewById(R.id.mix_gender_val);
+        TextView timingLabel = sv.findViewById(R.id.mix_timing_val);
+        androidx.appcompat.widget.SwitchCompat hapSwitch = sv.findViewById(R.id.mix_haptics_switch);
         SeekBar cueVol = sv.findViewById(R.id.mix_cue_vol);
         SeekBar ambVol = sv.findViewById(R.id.mix_amb_vol);
         TextView hpWarn = sv.findViewById(R.id.mix_headphones_note);
 
         cueLabel.setText(SettingsFragment.cueModeLabel(activeCue));
         ambLabel.setText(SettingsFragment.ambientModeLabel(activeAmbient));
+        genderLabel.setText(activeGender == VoiceGender.MALE ? R.string.voice_male : R.string.voice_female);
+        timingLabel.setText(SettingsFragment.voiceTimingLabel(activeTiming));
+        hapSwitch.setChecked(repo.isHapticsEnabled());
         hpWarn.setVisibility(activeAmbient.requiresHeadphones ? View.VISIBLE : View.GONE);
         cueVol.setProgress(Math.round(repo.getCueVolume() * 100f));
         ambVol.setProgress(Math.round(repo.getAmbientVolume() * 100f));
@@ -436,12 +532,29 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
             cueLabel.setText(SettingsFragment.cueModeLabel(activeCue));
             applyLiveAudio();
         });
+        sv.findViewById(R.id.mix_btn_gender).setOnClickListener(v -> {
+            activeGender = (activeGender == VoiceGender.FEMALE) ? VoiceGender.MALE : VoiceGender.FEMALE;
+            genderLabel.setText(activeGender == VoiceGender.MALE ? R.string.voice_male : R.string.voice_female);
+            repo.setVoiceGender(activeGender);
+            applyLiveAudio();
+        });
+        sv.findViewById(R.id.mix_btn_timing).setOnClickListener(v -> {
+            VoiceTimingMode[] vals = VoiceTimingMode.values();
+            activeTiming = vals[(activeTiming.ordinal() + 1) % vals.length];
+            timingLabel.setText(SettingsFragment.voiceTimingLabel(activeTiming));
+            repo.setVoiceTimingMode(activeTiming);
+            engine.setVoiceTimingMode(activeTiming);
+        });
         sv.findViewById(R.id.mix_btn_amb).setOnClickListener(v -> {
             AmbientMode[] vals = AmbientMode.values();
             activeAmbient = vals[(activeAmbient.ordinal() + 1) % vals.length];
             ambLabel.setText(SettingsFragment.ambientModeLabel(activeAmbient));
             hpWarn.setVisibility(activeAmbient.requiresHeadphones ? View.VISIBLE : View.GONE);
             applyLiveAudio();
+        });
+        hapSwitch.setOnCheckedChangeListener((b, checked) -> {
+            repo.setHapticsEnabled(checked);
+            haptics.setEnabled(checked);
         });
 
         cueVol.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -473,6 +586,7 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
         synth.setConfig(activeCue, activeAmbient, repo.getCueVolume(), repo.getAmbientVolume());
         if (voiceGuide != null) {
             voiceGuide.setEnabled(activeCue == CueMode.VOICE_GUIDE);
+            voiceGuide.setGender(activeGender);
             voiceGuide.setVolume(repo.getCueVolume());
         }
         updateAudioSummary();
@@ -517,6 +631,7 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
 
     private String phaseLabel(BreathPhase p) {
         switch (p) {
+            case PREPARE: return getString(R.string.phase_prepare);
             case INHALE: return getString(R.string.phase_inhale);
             case INHALE_TOP_UP: return getString(R.string.phase_top_up);
             case HOLD_FULL: return getString(R.string.phase_hold_full);

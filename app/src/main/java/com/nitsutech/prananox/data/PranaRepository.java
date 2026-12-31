@@ -11,6 +11,9 @@ import com.nitsutech.prananox.model.CueMode;
 import com.nitsutech.prananox.model.DaySummary;
 import com.nitsutech.prananox.model.RetentionReset;
 import com.nitsutech.prananox.model.SessionRecord;
+import com.nitsutech.prananox.model.UrgeVictory;
+import com.nitsutech.prananox.model.VoiceGender;
+import com.nitsutech.prananox.model.VoiceTimingMode;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -54,6 +57,11 @@ public class PranaRepository {
     private static final String KEY_PIN_HASH = "lock_pin_hash";
     private static final String KEY_LOCK_BIOMETRIC = "lock_biometric";
     private static final String KEY_CHECKIN_PROMPT = "checkin_prompt";
+    private static final String KEY_VOICE_GENDER = "voice_gender";
+    private static final String KEY_VOICE_TIMING = "voice_timing_mode";
+    private static final String KEY_PREPARE_ENABLED = "prepare_countdown";
+    private static final String KEY_MY_WHY = "my_why_text";
+    private static final String KEY_URGE_VICTORIES = "urge_victories_json";
 
     private static volatile PranaRepository instance;
     private final SharedPreferences prefs;
@@ -415,6 +423,78 @@ public class PranaRepository {
     public boolean isCheckInPromptEnabled() { return prefs.getBoolean(KEY_CHECKIN_PROMPT, true); }
     public void setCheckInPromptEnabled(boolean v) { prefs.edit().putBoolean(KEY_CHECKIN_PROMPT, v).apply(); }
 
+    public VoiceGender getVoiceGender() { return VoiceGender.fromKey(prefs.getString(KEY_VOICE_GENDER, VoiceGender.FEMALE.key)); }
+    public void setVoiceGender(VoiceGender g) { prefs.edit().putString(KEY_VOICE_GENDER, g.key).apply(); }
+
+    public VoiceTimingMode getVoiceTimingMode() { return VoiceTimingMode.fromKey(prefs.getString(KEY_VOICE_TIMING, VoiceTimingMode.PRE_CUE.key)); }
+    public void setVoiceTimingMode(VoiceTimingMode m) { prefs.edit().putString(KEY_VOICE_TIMING, m.key).apply(); }
+
+    public boolean isPrepareEnabled() { return prefs.getBoolean(KEY_PREPARE_ENABLED, true); }
+    public void setPrepareEnabled(boolean v) { prefs.edit().putBoolean(KEY_PREPARE_ENABLED, v).apply(); }
+
+    public String getMyWhy() { return prefs.getString(KEY_MY_WHY, ""); }
+    public void setMyWhy(String text) { prefs.edit().putString(KEY_MY_WHY, text == null ? "" : text.trim()).apply(); }
+
+    // --- Urge Victories (Discreet Control Counter) ---
+    public void addUrgeVictory(String triggerKey) {
+        long now = System.currentTimeMillis();
+        Calendar cal = Calendar.getInstance();
+        cal.setTimeInMillis(now);
+        UrgeVictory v = new UrgeVictory(now, dayKeyForMs(now), cal.get(Calendar.HOUR_OF_DAY), triggerKey);
+        List<UrgeVictory> list = getUrgeVictories();
+        list.add(0, v);
+        JSONArray arr = new JSONArray();
+        int limit = Math.min(list.size(), 500);
+        for (int i = 0; i < limit; i++) {
+            try { arr.put(list.get(i).toJson()); } catch (JSONException ignored) {}
+        }
+        prefs.edit().putString(KEY_URGE_VICTORIES, arr.toString()).apply();
+    }
+
+    public List<UrgeVictory> getUrgeVictories() {
+        String raw = prefs.getString(KEY_URGE_VICTORIES, "[]");
+        List<UrgeVictory> out = new ArrayList<>();
+        try {
+            JSONArray arr = new JSONArray(raw);
+            for (int i = 0; i < arr.length(); i++) {
+                out.add(UrgeVictory.fromJson(arr.getJSONObject(i)));
+            }
+        } catch (JSONException ignored) {}
+        return out;
+    }
+
+    public int getUrgeVictoryCount() {
+        return getUrgeVictories().size();
+    }
+
+    public String getTopUrgeTriggerKey() {
+        List<UrgeVictory> list = getUrgeVictories();
+        if (list.isEmpty()) return "";
+        Map<String, Integer> counts = new HashMap<>();
+        String best = "";
+        int bestCount = 0;
+        for (UrgeVictory v : list) {
+            int c = counts.getOrDefault(v.triggerKey, 0) + 1;
+            counts.put(v.triggerKey, c);
+            if (c > bestCount) { bestCount = c; best = v.triggerKey; }
+        }
+        return best;
+    }
+
+    public int getPeakUrgeHour() {
+        List<UrgeVictory> list = getUrgeVictories();
+        if (list.isEmpty()) return -1;
+        int[] bins = new int[24];
+        int bestHour = 0;
+        int bestCount = 0;
+        for (UrgeVictory v : list) {
+            int h = Math.max(0, Math.min(23, v.hourOfDay));
+            bins[h]++;
+            if (bins[h] > bestCount) { bestCount = bins[h]; bestHour = h; }
+        }
+        return bestHour;
+    }
+
     public String getLanguageMode() { return prefs.getString(KEY_LANG, "system"); }
     public void setLanguageMode(String lang) { prefs.edit().putString(KEY_LANG, lang).apply(); }
 
@@ -462,6 +542,7 @@ public class PranaRepository {
         prefs.edit()
                 .remove(KEY_SESSIONS)
                 .remove(KEY_RESETS)
+                .remove(KEY_URGE_VICTORIES)
                 .putInt(KEY_RETENTION_BEST, 0)
                 .putLong(KEY_RETENTION_START, System.currentTimeMillis())
                 .apply();

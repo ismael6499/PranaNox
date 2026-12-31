@@ -106,6 +106,7 @@
     <string name="phase_exhale">Exhale</string>
     <string name="phase_hold_empty">Empty hold</string>
     <string name="phase_ready">Ready</string>
+    <string name="phase_prepare">Get ready</string>
     <string name="session_step_fmt">Step %1$d/%2$d · %3$s</string>
     <string name="session_round_fmt">Round %1$d of %2$d</string>
     <string name="nostril_left">← Left nostril</string>
@@ -294,6 +295,7 @@
     <string name="trig_fatigue">Low sleep / fatigue</string>
     <string name="trig_late_night">Late night scrolling</string>
     <string name="trig_social">Social media trigger</string>
+    <string name="trig_loneliness">Loneliness</string>
     <string name="trig_other">Other</string>
 
     <!-- Audio & Settings -->
@@ -306,6 +308,17 @@
     <string name="set_ambient_mode_title">Ambient / sleep sound</string>
     <string name="set_ambient_volume">Ambient volume</string>
     <string name="set_haptics">Differentiated haptic pulses</string>
+    <string name="set_prepare_countdown">3s get-ready countdown</string>
+    <string name="set_voice_gender_title">Neural voice style</string>
+    <string name="voice_female">Warm female (Ava / Elena)</string>
+    <string name="voice_male">Calm male (Andrew / Tomás)</string>
+    <string name="set_voice_timing_title">Voice cue timing</string>
+    <string name="vt_pre_cue">Early notice (~1s before phase)</string>
+    <string name="vt_pause_gap">Brief calm pause between phases</string>
+    <string name="vt_immediate">Speak right when phase starts</string>
+    <string name="vt_pre_cue_short">Early</string>
+    <string name="vt_pause_gap_short">Pause gap</string>
+    <string name="vt_immediate_short">Immediate</string>
     <string name="set_bandha_cue">Show Mula Bandha hold cues</string>
     <string name="set_auto_ramp">Safe warm-up ramp on long holds</string>
     <string name="set_auto_night">Auto red Night Mode on Sleep</string>
@@ -400,6 +413,44 @@
     <string name="qg_sleep_nohold_pick">→ 7-11 Calming Breath</string>
     <string name="qg_custom_label">Try 6-8-7 or your own ratio</string>
     <string name="qg_custom_pick">→ My Custom Rhythm</string>
+
+    <!-- Rescue Mode & My Why -->
+    <string name="edit_btn">Edit</string>
+    <string name="rescue_title">Rescue Mode</string>
+    <string name="rescue_stage1_sub">Break the physical loop first, then calm the wave.</string>
+    <string name="rescue_stage3_sub">Wait 10 minutes before deciding—most urges fade on their own.</string>
+    <string name="rescue_step1_badge">Step 1 · Physical Reset</string>
+    <string name="rescue_act_squats_title">Do 15 slow squats</string>
+    <string name="rescue_act_squats_desc">Stand up right now. Leg effort redirects blood flow and clears the impulse quickly.</string>
+    <string name="rescue_act_cold_title">Cold water on face &amp; wrists</string>
+    <string name="rescue_act_cold_desc">Splash cold water for 15 seconds to trigger a fast calming reset.</string>
+    <string name="rescue_act_water_title">Drink a tall glass of cold water</string>
+    <string name="rescue_act_water_desc">Leave the room, grab water, and take slow sips standing up.</string>
+    <string name="rescue_act_walk_title">Walk for 3 minutes</string>
+    <string name="rescue_act_walk_desc">Leave the phone down and move to another room or step outside.</string>
+    <string name="rescue_act_stretch_title">20 deep shoulder rolls &amp; stretch</string>
+    <string name="rescue_act_stretch_desc">Open your chest, drop your jaw, and release stored tension.</string>
+    <string name="rescue_act_write_title">Write 1 honest line</string>
+    <string name="rescue_act_write_desc">Name what you really feel right now: tired, stressed, bored, or tense.</string>
+    <string name="rescue_shuffle_btn">Try another action</string>
+    <string name="rescue_next_breath">Next: 2-min breathing</string>
+    <string name="rescue_skip_to_timer">Skip straight to 10-min rule</string>
+    <string name="rescue_protecting_label">PROTECTING YOUR STREAK</string>
+    <string name="rescue_streak_protected_fmt">%1$d d · %2$dh %3$dm</string>
+    <string name="my_why_title">My Why</string>
+    <string name="my_why_empty">Tap Edit to write 1–3 personal reasons why this matters to you.</string>
+    <string name="my_why_hint">Why I choose clarity, energy, and self-mastery…</string>
+    <string name="rescue_cooldown_title">The 10-Minute Rule</string>
+    <string name="rescue_cooldown_sub">Just pause until the timer ends—let the wave pass.</string>
+    <string name="reset_timer_btn">Reset</string>
+    <string name="rescue_cooldown_done">10 minutes passed. Notice how calmer you feel.</string>
+    <string name="rescue_trigger_label">What triggered this moment? (optional)</string>
+    <string name="rescue_victory_btn">I am back in control</string>
+    <string name="rescue_victory_toast_fmt">Victory logged! %1$d urge(s) mastered.</string>
+    <string name="stat_urges_mastered">Urges mastered</string>
+    <string name="urge_insight_empty">Use Rescue Mode whenever an impulse hits to log wins and spot patterns.</string>
+    <string name="urge_insight_fmt">Top trigger: %1$s · Peak hour: %2$02d:00</string>
+    <string name="open_rescue_btn">Open Rescue Mode →</string>
 
     <!-- Widget -->
     <string name="widget_name">PranaNox (Discreet)</string>

@@ -65,7 +65,7 @@ public class HomeFragment extends Fragment {
 
         view.findViewById(R.id.btn_quick_redirect).setOnClickListener(v -> {
             if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).startFlow(TechniqueCatalog.FLOW_QUICK_REDIRECT);
+                ((MainActivity) getActivity()).openRescueMode();
             }
         });
 

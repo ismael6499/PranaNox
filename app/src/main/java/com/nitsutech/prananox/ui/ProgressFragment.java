@@ -57,6 +57,8 @@ public class ProgressFragment extends Fragment {
     private TextView breathStreakText;
     private TextView totalMinText;
     private TextView breathDaysText;
+    private TextView urgeCountText;
+    private TextView urgeInsightText;
     private TextView monthLabel;
     private TextView dayDetailText;
     private DualCalendarView calendarView;
@@ -87,6 +89,13 @@ public class ProgressFragment extends Fragment {
         breathStreakText = view.findViewById(R.id.prog_breath_streak);
         totalMinText = view.findViewById(R.id.prog_total_min);
         breathDaysText = view.findViewById(R.id.prog_breath_days);
+        urgeCountText = view.findViewById(R.id.prog_urge_count);
+        urgeInsightText = view.findViewById(R.id.prog_urge_insight);
+        view.findViewById(R.id.btn_prog_open_rescue).setOnClickListener(v -> {
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).openRescueMode();
+            }
+        });
         monthLabel = view.findViewById(R.id.prog_month_label);
         dayDetailText = view.findViewById(R.id.prog_day_detail);
         calendarView = view.findViewById(R.id.prog_calendar);
@@ -167,6 +176,17 @@ public class ProgressFragment extends Fragment {
         breathStreakText.setText(getString(R.string.days_count_fmt, repo.getBreathingStreakDays()));
         totalMinText.setText(getString(R.string.minutes_short_fmt, repo.getTotalBreathMinutes()));
         breathDaysText.setText(String.valueOf(repo.getDistinctBreathDays()));
+
+        int victories = repo.getUrgeVictoryCount();
+        urgeCountText.setText(String.valueOf(victories));
+        if (victories == 0) {
+            urgeInsightText.setText(R.string.urge_insight_empty);
+        } else {
+            String topTrig = repo.getTopUrgeTriggerKey();
+            int peakHour = repo.getPeakUrgeHour();
+            urgeInsightText.setText(getString(R.string.urge_insight_fmt,
+                    getString(triggerLabelForKey(topTrig)), peakHour));
+        }
 
         refreshCalendar();
         refreshRecentSessions();
@@ -326,6 +346,7 @@ public class ProgressFragment extends Fragment {
             case "fatigue": return R.string.trig_fatigue;
             case "late_night": return R.string.trig_late_night;
             case "social_media": return R.string.trig_social;
+            case "loneliness": return R.string.trig_loneliness;
             default: return R.string.trig_other;
         }
     }

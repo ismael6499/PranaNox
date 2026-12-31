@@ -22,11 +22,15 @@ import com.nitsutech.prananox.R;
 import com.nitsutech.prananox.data.PranaRepository;
 import com.nitsutech.prananox.model.AmbientMode;
 import com.nitsutech.prananox.model.CueMode;
+import com.nitsutech.prananox.model.VoiceGender;
+import com.nitsutech.prananox.model.VoiceTimingMode;
 import com.nitsutech.prananox.widget.PranaWidgetProvider;
 
 public class SettingsFragment extends Fragment {
     private PranaRepository repo;
     private TextView cueValue;
+    private TextView voiceGenderValue;
+    private TextView voiceTimingValue;
     private TextView ambientValue;
     private TextView langValue;
     private TextView pinStatus;
@@ -45,6 +49,8 @@ public class SettingsFragment extends Fragment {
         repo = PranaRepository.getInstance(requireContext());
 
         cueValue = view.findViewById(R.id.set_cue_value);
+        voiceGenderValue = view.findViewById(R.id.set_voice_gender_value);
+        voiceTimingValue = view.findViewById(R.id.set_voice_timing_value);
         ambientValue = view.findViewById(R.id.set_ambient_value);
         langValue = view.findViewById(R.id.set_lang_value);
         pinStatus = view.findViewById(R.id.set_pin_status);
@@ -59,6 +65,7 @@ public class SettingsFragment extends Fragment {
         ambVol.setOnSeekBarChangeListener(simpleSeek(p -> repo.setAmbientVolume(p / 100f)));
 
         bindSwitch(view, R.id.set_haptics_switch, repo.isHapticsEnabled(), repo::setHapticsEnabled);
+        bindSwitch(view, R.id.set_prepare_switch, repo.isPrepareEnabled(), repo::setPrepareEnabled);
         bindSwitch(view, R.id.set_bandha_switch, repo.isBandhaCueEnabled(), repo::setBandhaCueEnabled);
         bindSwitch(view, R.id.set_ramp_switch, repo.isRampUpEnabled(), repo::setRampUpEnabled);
         bindSwitch(view, R.id.set_night_switch, repo.isAutoNightSleep(), repo::setAutoNightSleep);
@@ -81,6 +88,8 @@ public class SettingsFragment extends Fragment {
         });
 
         view.findViewById(R.id.row_cue_mode).setOnClickListener(v -> pickCueMode());
+        view.findViewById(R.id.row_voice_gender).setOnClickListener(v -> pickVoiceGender());
+        view.findViewById(R.id.row_voice_timing).setOnClickListener(v -> pickVoiceTiming());
         view.findViewById(R.id.row_ambient_mode).setOnClickListener(v -> pickAmbientMode());
         view.findViewById(R.id.row_language).setOnClickListener(v -> pickLanguage());
         view.findViewById(R.id.row_pin).setOnClickListener(v -> configurePin());
@@ -91,6 +100,8 @@ public class SettingsFragment extends Fragment {
 
     private void refreshLabels() {
         cueValue.setText(cueModeLabel(repo.getCueMode()));
+        voiceGenderValue.setText(repo.getVoiceGender() == VoiceGender.MALE ? R.string.voice_male : R.string.voice_female);
+        voiceTimingValue.setText(voiceTimingLabel(repo.getVoiceTimingMode()));
         ambientValue.setText(ambientModeLabel(repo.getAmbientMode()));
         String lang = repo.getLanguageMode();
         if ("en".equals(lang)) langValue.setText(R.string.lang_english);
@@ -118,6 +129,48 @@ public class SettingsFragment extends Fragment {
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
+    }
+
+    private void pickVoiceGender() {
+        VoiceGender[] genders = VoiceGender.values();
+        String[] labels = new String[]{getString(R.string.voice_female), getString(R.string.voice_male)};
+        int checked = repo.getVoiceGender() == VoiceGender.MALE ? 1 : 0;
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.set_voice_gender_title)
+                .setSingleChoiceItems(labels, checked, (d, which) -> {
+                    repo.setVoiceGender(genders[which]);
+                    refreshLabels();
+                    d.dismiss();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void pickVoiceTiming() {
+        VoiceTimingMode[] modes = VoiceTimingMode.values();
+        String[] labels = new String[]{
+                getString(R.string.vt_pre_cue),
+                getString(R.string.vt_pause_gap),
+                getString(R.string.vt_immediate)
+        };
+        int checked = repo.getVoiceTimingMode().ordinal();
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.set_voice_timing_title)
+                .setSingleChoiceItems(labels, checked, (d, which) -> {
+                    repo.setVoiceTimingMode(modes[which]);
+                    refreshLabels();
+                    d.dismiss();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    public static int voiceTimingLabel(VoiceTimingMode mode) {
+        switch (mode) {
+            case PAUSE_GAP: return R.string.vt_pause_gap_short;
+            case IMMEDIATE: return R.string.vt_immediate_short;
+            case PRE_CUE: default: return R.string.vt_pre_cue_short;
+        }
     }
 
     private void pickAmbientMode() {

@@ -106,6 +106,7 @@
     <string name="phase_exhale">Exhalá</string>
     <string name="phase_hold_empty">Pausa vacía</string>
     <string name="phase_ready">Listo</string>
+    <string name="phase_prepare">Acomodate</string>
     <string name="session_step_fmt">Paso %1$d/%2$d · %3$s</string>
     <string name="session_round_fmt">Ronda %1$d de %2$d</string>
     <string name="nostril_left">← Fosa izquierda</string>
@@ -294,6 +295,7 @@
     <string name="trig_fatigue">Falta de sueño / cansancio</string>
     <string name="trig_late_night">Celular de madrugada</string>
     <string name="trig_social">Disparador en redes</string>
+    <string name="trig_loneliness">Soledad</string>
     <string name="trig_other">Otro</string>
 
     <!-- Audio & Settings -->
@@ -306,6 +308,17 @@
     <string name="set_ambient_mode_title">Ambiente / sueño</string>
     <string name="set_ambient_volume">Volumen ambiente</string>
     <string name="set_haptics">Vibración diferenciada por fase</string>
+    <string name="set_prepare_countdown">Cuenta previa de 3s para acomodarse</string>
+    <string name="set_voice_gender_title">Voz neural guía</string>
+    <string name="voice_female">Femenina cálida (Elena / Ava)</string>
+    <string name="voice_male">Masculina serena (Tomás / Andrew)</string>
+    <string name="set_voice_timing_title">Momento del aviso de voz</string>
+    <string name="vt_pre_cue">Anticipado (~1s antes de la fase)</string>
+    <string name="vt_pause_gap">Micro-pausa breve entre fases</string>
+    <string name="vt_immediate">Inmediato al arrancar la fase</string>
+    <string name="vt_pre_cue_short">Anticipado</string>
+    <string name="vt_pause_gap_short">Micro-pausa</string>
+    <string name="vt_immediate_short">Inmediato</string>
     <string name="set_bandha_cue">Mostrar señal de Mula Bandha</string>
     <string name="set_auto_ramp">Rampa de entrada segura en retenciones</string>
     <string name="set_auto_night">Modo rojo OLED automático en Sueño</string>
@@ -400,6 +413,44 @@
     <string name="qg_sleep_nohold_pick">→ Calma 7-11</string>
     <string name="qg_custom_label">Probar 6-8-7 o tu propio ritmo</string>
     <string name="qg_custom_pick">→ Mi Ritmo Libre</string>
+
+    <!-- Rescue Mode & My Why -->
+    <string name="edit_btn">Editar</string>
+    <string name="rescue_title">Modo Rescate</string>
+    <string name="rescue_stage1_sub">Cortá el impulso con el cuerpo primero, después calmá la ola.</string>
+    <string name="rescue_stage3_sub">Esperá 10 minutos antes de decidir: la mayoría de los impulsos bajan solos.</string>
+    <string name="rescue_step1_badge">Paso 1 · Corte físico rápido</string>
+    <string name="rescue_act_squats_title">Hacé 15 sentadillas lentas</string>
+    <string name="rescue_act_squats_desc">Parate ahora mismo. El esfuerzo de piernas redirige el flujo sanguíneo y corta el impulso rápido.</string>
+    <string name="rescue_act_cold_title">Agua fría en cara y muñecas</string>
+    <string name="rescue_act_cold_desc">Tirate agua fría unos 15 segundos para resetear rápido el sistema nervioso.</string>
+    <string name="rescue_act_water_title">Tomá un vaso grande de agua fría</string>
+    <string name="rescue_act_water_desc">Salí del lugar, servite agua y tomala despacio de pie.</string>
+    <string name="rescue_act_walk_title">Caminá 3 minutos</string>
+    <string name="rescue_act_walk_desc">Dejá el celular apoyado y cambiate de ambiente o salí un momento.</string>
+    <string name="rescue_act_stretch_title">20 giros de hombros y estiramiento</string>
+    <string name="rescue_act_stretch_desc">Abrí el pecho, soltá la mandíbula y descargá la tensión acumulada.</string>
+    <string name="rescue_act_write_title">Escribí 1 línea honesta</string>
+    <string name="rescue_act_write_desc">Nombrá qué sentís realmente ahora: cansancio, estrés, aburrimiento o ansiedad.</string>
+    <string name="rescue_shuffle_btn">Probar otra acción</string>
+    <string name="rescue_next_breath">Siguiente: 2 min de respiración</string>
+    <string name="rescue_skip_to_timer">Ir directo a la regla de 10 min</string>
+    <string name="rescue_protecting_label">PROTEGIENDO TU RACHA</string>
+    <string name="rescue_streak_protected_fmt">%1$d d · %2$dh %3$dm</string>
+    <string name="my_why_title">Mi Por Qué</string>
+    <string name="my_why_empty">Tocá Editar para escribir tus 1–3 razones personales para sostener esta disciplina.</string>
+    <string name="my_why_hint">Por qué elijo claridad, energía y autocontrol…</string>
+    <string name="rescue_cooldown_title">Regla de los 10 minutos</string>
+    <string name="rescue_cooldown_sub">Solo esperá hasta que termine el reloj y dejá pasar la ola.</string>
+    <string name="reset_timer_btn">Reiniciar</string>
+    <string name="rescue_cooldown_done">Pasaron 10 minutos. Notá cómo bajó la intensidad.</string>
+    <string name="rescue_trigger_label">¿Qué disparó este momento? (opcional)</string>
+    <string name="rescue_victory_btn">Volví a tener el control</string>
+    <string name="rescue_victory_toast_fmt">¡Victoria guardada! %1$d impulso(s) superado(s).</string>
+    <string name="stat_urges_mastered">Impulsos superados</string>
+    <string name="urge_insight_empty">Usá el Modo Rescate ante un impulso para sumar victorias y ver patrones.</string>
+    <string name="urge_insight_fmt">Disparador principal: %1$s · Hora pico: %2$02d:00</string>
+    <string name="open_rescue_btn">Abrir Modo Rescate →</string>
 
     <!-- Widget -->
     <string name="widget_name">PranaNox (Discreto)</string>

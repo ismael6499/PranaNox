@@ -1,86 +1,151 @@
 package com.nitsutech.prananox.audio;
 
 import android.content.Context;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
+
+import com.nitsutech.prananox.model.VoiceGender;
 
 import java.util.Locale;
 
 /**
- * Lightweight offline voice cue helper backed by Android's built-in TextToSpeech.
- * Gently announces phase changes (Inhale / Hold / Exhale / nostril side) for eyes-closed practice.
+ * Plays studio-quality bundled offline neural voice clips (female/male, EN/ES),
+ * falling back seamlessly to Android TextToSpeech if a clip resource is unavailable.
  */
 public class VoiceGuide {
+    private final Context appCtx;
+    private MediaPlayer player;
     private TextToSpeech tts;
-    private volatile boolean ready = false;
+    private volatile boolean ttsReady = false;
     private volatile boolean enabled = true;
-    private volatile float volume = 0.72f;
-    private String pendingText = null;
+    private volatile float volume = 0.78f;
+    private volatile VoiceGender gender = VoiceGender.FEMALE;
 
     public VoiceGuide(Context context) {
-        try {
-            Context appCtx = context.getApplicationContext();
-            Locale locale = appCtx.getResources().getConfiguration().getLocales().get(0);
-            tts = new TextToSpeech(appCtx, status -> {
-                if (status == TextToSpeech.SUCCESS && tts != null) {
-                    int langRes = tts.setLanguage(locale != null ? locale : Locale.getDefault());
-                    if (langRes == TextToSpeech.LANG_MISSING_DATA
-                            || langRes == TextToSpeech.LANG_NOT_SUPPORTED) {
-                        tts.setLanguage(Locale.US);
-                    }
-                    tts.setSpeechRate(0.90f);
-                    tts.setPitch(0.95f);
-                    ready = true;
-                    String queued = pendingText;
-                    pendingText = null;
-                    if (queued != null && enabled) {
-                        speakInternal(queued);
-                    }
-                }
-            });
-        } catch (Exception ignored) {
-            ready = false;
-        }
+        this.appCtx = context.getApplicationContext();
     }
 
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
-        if (!enabled) {
-            stopSpeaking();
-        }
+        if (!enabled) stopSpeaking();
     }
 
     public void setVolume(float volume) {
         this.volume = Math.max(0f, Math.min(1f, volume));
+        MediaPlayer mp = player;
+        if (mp != null) {
+            try { mp.setVolume(this.volume, this.volume); } catch (Exception ignored) {}
+        }
     }
 
-    public void speak(String text) {
-        if (!enabled || text == null || text.isEmpty()) return;
-        if (!ready) {
-            pendingText = text;
+    public void setGender(VoiceGender gender) {
+        this.gender = gender == null ? VoiceGender.FEMALE : gender;
+    }
+
+    public void speakClip(String clipKey, String fallbackText) {
+        if (!enabled || clipKey == null || clipKey.isEmpty()) return;
+        String lang = resolveLangCode();
+        String resName = "v_" + lang + "_" + gender.key + "_" + clipKey;
+        int resId = appCtx.getResources().getIdentifier(resName, "raw", appCtx.getPackageName());
+        if (resId == 0) {
+            // Try English fallback clip before TTS
+            resId = appCtx.getResources().getIdentifier("v_en_" + gender.key + "_" + clipKey, "raw", appCtx.getPackageName());
+        }
+        if (resId != 0) {
+            playRaw(resId);
+        } else if (fallbackText != null && !fallbackText.isEmpty()) {
+            speakTtsFallback(fallbackText);
+        }
+    }
+
+    private String resolveLangCode() {
+        Locale loc = appCtx.getResources().getConfiguration().getLocales().get(0);
+        if (loc != null && "es".equalsIgnoreCase(loc.getLanguage())) {
+            return "es";
+        }
+        return "en";
+    }
+
+    private synchronized void playRaw(int resId) {
+        stopMediaPlayer();
+        try {
+            MediaPlayer mp = MediaPlayer.create(appCtx, resId);
+            if (mp == null) return;
+            mp.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build());
+            mp.setVolume(volume, volume);
+            mp.setOnCompletionListener(completed -> {
+                synchronized (VoiceGuide.this) {
+                    if (player == completed) {
+                        player = null;
+                    }
+                }
+                try { completed.release(); } catch (Exception ignored) {}
+            });
+            mp.setOnErrorListener((m, what, extra) -> {
+                synchronized (VoiceGuide.this) {
+                    if (player == m) player = null;
+                }
+                try { m.release(); } catch (Exception ignored) {}
+                return true;
+            });
+            player = mp;
+            mp.start();
+        } catch (Exception ignored) {}
+    }
+
+    private synchronized void stopMediaPlayer() {
+        if (player != null) {
+            try {
+                if (player.isPlaying()) player.stop();
+            } catch (Exception ignored) {}
+            try {
+                player.release();
+            } catch (Exception ignored) {}
+            player = null;
+        }
+    }
+
+    private void speakTtsFallback(String text) {
+        if (tts == null) {
+            Locale locale = appCtx.getResources().getConfiguration().getLocales().get(0);
+            try {
+                tts = new TextToSpeech(appCtx, status -> {
+                    if (status == TextToSpeech.SUCCESS && tts != null) {
+                        tts.setLanguage(locale != null ? locale : Locale.US);
+                        tts.setSpeechRate(0.90f);
+                        ttsReady = true;
+                        speakTtsNow(text);
+                    }
+                });
+            } catch (Exception ignored) {}
             return;
         }
-        speakInternal(text);
+        if (ttsReady) speakTtsNow(text);
     }
 
-    private void speakInternal(String text) {
-        if (tts == null || !ready) return;
+    private void speakTtsNow(String text) {
         try {
             Bundle params = new Bundle();
             params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume);
-            tts.speak(text, TextToSpeech.QUEUE_FLUSH, params, "pn_cue_" + System.nanoTime());
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, params, "pn_fb_" + System.nanoTime());
         } catch (Exception ignored) {}
     }
 
     public void stopSpeaking() {
+        stopMediaPlayer();
         try {
             if (tts != null) tts.stop();
         } catch (Exception ignored) {}
     }
 
     public void shutdown() {
-        ready = false;
-        pendingText = null;
+        stopMediaPlayer();
+        ttsReady = false;
         try {
             if (tts != null) {
                 tts.stop();

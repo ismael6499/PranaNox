@@ -115,7 +115,7 @@ public class MainActivity extends AppCompatActivity {
         if (intent == null) return;
         String action = intent.getAction();
         if (ACTION_QUICK_REDIRECT.equals(action)) {
-            bottomNav.post(() -> startFlow(TechniqueCatalog.FLOW_QUICK_REDIRECT));
+            bottomNav.post(this::openRescueMode);
             intent.setAction(null);
         } else if (ACTION_DEEP_SLEEP.equals(action)) {
             bottomNav.post(() -> startFlow(TechniqueCatalog.FLOW_DEEP_SLEEP));
@@ -179,6 +179,36 @@ public class MainActivity extends AppCompatActivity {
         BreathTechnique tech = TechniqueCatalog.getTechnique(techId);
         if (tech == null) return;
         startTechnique(tech, repo.getEffectiveTiming(tech));
+    }
+
+    public void openRescueMode() {
+        inSession = true;
+        bottomNav.setVisibility(View.GONE);
+        getSupportFragmentManager()
+                .beginTransaction()
+                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
+                .replace(R.id.fragment_container, RescueFragment.newInstance(RescueFragment.STAGE_INTERRUPT), "rescue")
+                .commit();
+    }
+
+    public void startRescueBreath() {
+        inSession = true;
+        bottomNav.setVisibility(View.GONE);
+        getSupportFragmentManager()
+                .beginTransaction()
+                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
+                .replace(R.id.fragment_container, SessionFragment.forFlow(TechniqueCatalog.FLOW_QUICK_REDIRECT, true), "session")
+                .commit();
+    }
+
+    public void openRescueComplete() {
+        inSession = true;
+        bottomNav.setVisibility(View.GONE);
+        getSupportFragmentManager()
+                .beginTransaction()
+                .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
+                .replace(R.id.fragment_container, RescueFragment.newInstance(RescueFragment.STAGE_COMPLETE), "rescue")
+                .commit();
     }
 
     public void startFlow(String flowId) {
