@@ -33,6 +33,9 @@ public class VoiceGuide {
     private final Map<Integer, Boolean> readyStreams = new HashMap<>();
     private String loadedPack = "";
     private int activeStreamId = 0;
+    private String pendingClipKey = null;
+    private String pendingFallbackText = null;
+    private int pendingSampleId = 0;
 
     private TextToSpeech tts;
     private volatile boolean ttsReady = false;
@@ -58,6 +61,18 @@ public class VoiceGuide {
         soundPool.setOnLoadCompleteListener((pool, sampleId, status) -> {
             if (status == 0) {
                 readyStreams.put(sampleId, true);
+                synchronized (VoiceGuide.this) {
+                    if (pendingSampleId == sampleId && pendingClipKey != null && enabled) {
+                        String keyToPlay = pendingClipKey;
+                        pendingClipKey = null;
+                        pendingFallbackText = null;
+                        pendingSampleId = 0;
+                        int durMs = getClipDurationMs(keyToPlay);
+                        activeStreamId = pool.play(sampleId, volume, volume, 1, 0, 1.0f);
+                        busyUntilElapsedMs = SystemClock.elapsedRealtime() + durMs;
+                        Log.d(TAG, "PLAY_READY clip=" + keyToPlay + " durMs=" + durMs + " stream=" + activeStreamId);
+                    }
+                }
             }
         });
     }
@@ -126,10 +141,26 @@ public class VoiceGuide {
         }
 
         Integer sid = loadedIds.get(clipKey);
-        if (sid != null && Boolean.TRUE.equals(readyStreams.get(sid)) && soundPool != null) {
-            activeStreamId = soundPool.play(sid, volume, volume, 1, 0, 1.0f);
-            busyUntilElapsedMs = now + durMs;
-            Log.d(TAG, "PLAY clip=" + resolveResName(clipKey, lang, gender) + " durMs=" + durMs + " stream=" + activeStreamId);
+        if (sid != null && soundPool != null) {
+            if (Boolean.TRUE.equals(readyStreams.get(sid))) {
+                synchronized (this) {
+                    pendingClipKey = null;
+                    pendingFallbackText = null;
+                    pendingSampleId = 0;
+                }
+                activeStreamId = soundPool.play(sid, volume, volume, 1, 0, 1.0f);
+                busyUntilElapsedMs = now + durMs;
+                Log.d(TAG, "PLAY clip=" + resolveResName(clipKey, lang, gender) + " durMs=" + durMs + " stream=" + activeStreamId);
+            } else {
+                // Still decoding asynchronously (~100ms): queue for instant playback, NEVER fall back to robotic TTS!
+                synchronized (this) {
+                    pendingClipKey = clipKey;
+                    pendingFallbackText = fallbackText;
+                    pendingSampleId = sid;
+                    busyUntilElapsedMs = now + durMs + 150;
+                }
+                Log.d(TAG, "QUEUED_WAITING_LOAD clip=" + resolveResName(clipKey, lang, gender) + " durMs=" + durMs);
+            }
             return;
         }
         if (fallbackText != null && !fallbackText.isEmpty()) {
@@ -188,6 +219,11 @@ public class VoiceGuide {
     }
 
     public void stopSpeaking() {
+        synchronized (this) {
+            pendingClipKey = null;
+            pendingFallbackText = null;
+            pendingSampleId = 0;
+        }
         stopActiveStream();
         busyUntilElapsedMs = 0L;
         try {
