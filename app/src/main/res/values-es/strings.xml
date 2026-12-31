@@ -60,8 +60,8 @@
     <string name="today_minutes_fmt">Hoy: %1$d min</string>
     <string name="minutes_short_fmt">%1$d min</string>
     <string name="flow_badge_fmt">Flujo · %1$d min</string>
-    <string name="quick_redirect_title">Redirección rápida</string>
-    <string name="quick_redirect_sub">2 min · Suspiro doble + Mula Bandha</string>
+    <string name="quick_redirect_title">Modo Rescate</string>
+    <string name="quick_redirect_sub">Sentadillas · Resp. 2 min · Regla 10 min</string>
     <string name="pinned_section_title">Favoritas fijadas</string>
     <string name="all_techniques_section">Todas las prácticas</string>
     <string name="pinned_empty_hint">Fijá hasta 5 técnicas o flujos favoritos desde la Biblioteca para tenerlos acá arriba.</string>

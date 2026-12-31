@@ -2,29 +2,85 @@ package com.nitsutech.prananox.audio;
 
 import android.content.Context;
 import android.media.AudioAttributes;
-import android.media.MediaPlayer;
+import android.media.SoundPool;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.speech.tts.TextToSpeech;
+import android.util.Log;
 
 import com.nitsutech.prananox.model.VoiceGender;
 
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 /**
- * Plays studio-quality bundled offline neural voice clips (female/male, EN/ES),
- * falling back seamlessly to Android TextToSpeech if a clip resource is unavailable.
+ * Low-latency offline neural voice player using SoundPool (preloaded per language/gender pack)
+ * with exact ffprobe durations from VoiceClipMeta to guarantee zero overlapping or cut-off cues.
  */
 public class VoiceGuide {
+    private static final String TAG = "PranaSync";
+    private static final String[] ALL_KEYS = new String[]{
+            "prepare", "inhale", "top_up", "hold", "hold_bandha", "exhale", "hold_empty",
+            "inhale_left_long", "inhale_right_long", "exhale_left_long", "exhale_right_long",
+            "hold_both_long", "left_short", "right_short", "exhale_left_short", "exhale_right_short",
+            "complete"
+    };
+
     private final Context appCtx;
-    private MediaPlayer player;
+    private SoundPool soundPool;
+    private final Map<String, Integer> loadedIds = new HashMap<>();
+    private final Map<Integer, Boolean> readyStreams = new HashMap<>();
+    private String loadedPack = "";
+    private int activeStreamId = 0;
+
     private TextToSpeech tts;
     private volatile boolean ttsReady = false;
     private volatile boolean enabled = true;
-    private volatile float volume = 0.78f;
+    private volatile float volume = 0.80f;
     private volatile VoiceGender gender = VoiceGender.FEMALE;
+    private volatile long busyUntilElapsedMs = 0L;
 
     public VoiceGuide(Context context) {
         this.appCtx = context.getApplicationContext();
+        initSoundPool();
+        preloadPack(resolveLangCode(), gender);
+    }
+
+    private void initSoundPool() {
+        soundPool = new SoundPool.Builder()
+                .setMaxStreams(2)
+                .setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build())
+                .build();
+        soundPool.setOnLoadCompleteListener((pool, sampleId, status) -> {
+            if (status == 0) {
+                readyStreams.put(sampleId, true);
+            }
+        });
+    }
+
+    private synchronized void preloadPack(String lang, VoiceGender g) {
+        String pack = lang + "_" + g.key;
+        if (pack.equals(loadedPack)) return;
+        for (Integer sid : loadedIds.values()) {
+            try { soundPool.unload(sid); } catch (Exception ignored) {}
+        }
+        loadedIds.clear();
+        readyStreams.clear();
+        loadedPack = pack;
+
+        for (String key : ALL_KEYS) {
+            String resName = resolveResName(key, lang, g);
+            int resId = appCtx.getResources().getIdentifier(resName, "raw", appCtx.getPackageName());
+            if (resId != 0) {
+                int sampleId = soundPool.load(appCtx, resId, 1);
+                loadedIds.put(key, sampleId);
+            }
+        }
+        Log.d(TAG, "preloaded pack=" + pack + " clips=" + loadedIds.size());
     }
 
     public void setEnabled(boolean enabled) {
@@ -34,28 +90,51 @@ public class VoiceGuide {
 
     public void setVolume(float volume) {
         this.volume = Math.max(0f, Math.min(1f, volume));
-        MediaPlayer mp = player;
-        if (mp != null) {
-            try { mp.setVolume(this.volume, this.volume); } catch (Exception ignored) {}
+        if (soundPool != null && activeStreamId != 0) {
+            try { soundPool.setVolume(activeStreamId, this.volume, this.volume); } catch (Exception ignored) {}
         }
     }
 
     public void setGender(VoiceGender gender) {
-        this.gender = gender == null ? VoiceGender.FEMALE : gender;
+        VoiceGender next = gender == null ? VoiceGender.FEMALE : gender;
+        if (this.gender != next) {
+            this.gender = next;
+            preloadPack(resolveLangCode(), next);
+        }
+    }
+
+    public int getClipDurationMs(String clipKey) {
+        if (clipKey == null || clipKey.isEmpty()) return 0;
+        String resName = resolveResName(clipKey, resolveLangCode(), gender);
+        return VoiceClipMeta.durationMs(resName, 1200);
+    }
+
+    public boolean isBusy() {
+        return SystemClock.elapsedRealtime() < busyUntilElapsedMs;
     }
 
     public void speakClip(String clipKey, String fallbackText) {
         if (!enabled || clipKey == null || clipKey.isEmpty()) return;
         String lang = resolveLangCode();
-        String resName = "v_" + lang + "_" + gender.key + "_" + clipKey;
-        int resId = appCtx.getResources().getIdentifier(resName, "raw", appCtx.getPackageName());
-        if (resId == 0) {
-            // Try English fallback clip before TTS
-            resId = appCtx.getResources().getIdentifier("v_en_" + gender.key + "_" + clipKey, "raw", appCtx.getPackageName());
+        preloadPack(lang, gender);
+
+        long now = SystemClock.elapsedRealtime();
+        int durMs = getClipDurationMs(clipKey);
+        if (now < busyUntilElapsedMs) {
+            Log.w(TAG, "OVERLAP_PREVENTED clip=" + clipKey + " remainingBusyMs=" + (busyUntilElapsedMs - now));
+            stopActiveStream();
         }
-        if (resId != 0) {
-            playRaw(resId);
-        } else if (fallbackText != null && !fallbackText.isEmpty()) {
+
+        Integer sid = loadedIds.get(clipKey);
+        if (sid != null && Boolean.TRUE.equals(readyStreams.get(sid)) && soundPool != null) {
+            activeStreamId = soundPool.play(sid, volume, volume, 1, 0, 1.0f);
+            busyUntilElapsedMs = now + durMs;
+            Log.d(TAG, "PLAY clip=" + resolveResName(clipKey, lang, gender) + " durMs=" + durMs + " stream=" + activeStreamId);
+            return;
+        }
+        if (fallbackText != null && !fallbackText.isEmpty()) {
+            busyUntilElapsedMs = now + durMs;
+            Log.d(TAG, "PLAY_TTS_FALLBACK clip=" + clipKey + " durMs=" + durMs);
             speakTtsFallback(fallbackText);
         }
     }
@@ -68,45 +147,17 @@ public class VoiceGuide {
         return "en";
     }
 
-    private synchronized void playRaw(int resId) {
-        stopMediaPlayer();
-        try {
-            MediaPlayer mp = MediaPlayer.create(appCtx, resId);
-            if (mp == null) return;
-            mp.setAudioAttributes(new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                    .build());
-            mp.setVolume(volume, volume);
-            mp.setOnCompletionListener(completed -> {
-                synchronized (VoiceGuide.this) {
-                    if (player == completed) {
-                        player = null;
-                    }
-                }
-                try { completed.release(); } catch (Exception ignored) {}
-            });
-            mp.setOnErrorListener((m, what, extra) -> {
-                synchronized (VoiceGuide.this) {
-                    if (player == m) player = null;
-                }
-                try { m.release(); } catch (Exception ignored) {}
-                return true;
-            });
-            player = mp;
-            mp.start();
-        } catch (Exception ignored) {}
+    private String resolveResName(String clipKey, String lang, VoiceGender g) {
+        String candidate = "v_" + lang + "_" + g.key + "_" + clipKey;
+        int resId = appCtx.getResources().getIdentifier(candidate, "raw", appCtx.getPackageName());
+        if (resId != 0) return candidate;
+        return "v_en_" + g.key + "_" + clipKey;
     }
 
-    private synchronized void stopMediaPlayer() {
-        if (player != null) {
-            try {
-                if (player.isPlaying()) player.stop();
-            } catch (Exception ignored) {}
-            try {
-                player.release();
-            } catch (Exception ignored) {}
-            player = null;
+    private void stopActiveStream() {
+        if (soundPool != null && activeStreamId != 0) {
+            try { soundPool.stop(activeStreamId); } catch (Exception ignored) {}
+            activeStreamId = 0;
         }
     }
 
@@ -137,14 +188,21 @@ public class VoiceGuide {
     }
 
     public void stopSpeaking() {
-        stopMediaPlayer();
+        stopActiveStream();
+        busyUntilElapsedMs = 0L;
         try {
             if (tts != null) tts.stop();
         } catch (Exception ignored) {}
     }
 
     public void shutdown() {
-        stopMediaPlayer();
+        stopSpeaking();
+        loadedIds.clear();
+        readyStreams.clear();
+        if (soundPool != null) {
+            try { soundPool.release(); } catch (Exception ignored) {}
+            soundPool = null;
+        }
         ttsReady = false;
         try {
             if (tts != null) {

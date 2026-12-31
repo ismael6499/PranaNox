@@ -105,14 +105,14 @@ public class SoundSynthesizer {
             }
             bowlPending = true;
         } else if (mode == CueMode.HARMONIC || mode == CueMode.VOICE_GUIDE) {
-            // Subtle crisp phase-transition ping so eyes-closed users hear every exact boundary
+            // Subtle crisp phase-transition ping marking exact start of breath phase
             switch (phase) {
-                case INHALE: beepFreq = 392.00f; beepDurationSec = 0.09f; beepAmp = mode == CueMode.VOICE_GUIDE ? 0.14f : 0.24f; break;
-                case INHALE_TOP_UP: beepFreq = 523.25f; beepDurationSec = 0.07f; beepAmp = mode == CueMode.VOICE_GUIDE ? 0.14f : 0.24f; break;
-                case HOLD_FULL: beepFreq = 587.33f; beepDurationSec = 0.11f; beepAmp = mode == CueMode.VOICE_GUIDE ? 0.16f : 0.28f; break;
-                case EXHALE: beepFreq = 329.63f; beepDurationSec = 0.12f; beepAmp = mode == CueMode.VOICE_GUIDE ? 0.13f : 0.24f; break;
-                case HOLD_EMPTY: beepFreq = 246.94f; beepDurationSec = 0.10f; beepAmp = mode == CueMode.VOICE_GUIDE ? 0.11f : 0.20f; break;
-                default: beepFreq = 349.23f; beepDurationSec = 0.08f; beepAmp = 0.16f; break;
+                case INHALE: beepFreq = 392.00f; beepDurationSec = 0.06f; beepAmp = mode == CueMode.VOICE_GUIDE ? 0.16f : 0.24f; break;
+                case INHALE_TOP_UP: beepFreq = 523.25f; beepDurationSec = 0.05f; beepAmp = mode == CueMode.VOICE_GUIDE ? 0.14f : 0.24f; break;
+                case HOLD_FULL: beepFreq = 587.33f; beepDurationSec = 0.07f; beepAmp = mode == CueMode.VOICE_GUIDE ? 0.18f : 0.28f; break;
+                case EXHALE: beepFreq = 329.63f; beepDurationSec = 0.08f; beepAmp = mode == CueMode.VOICE_GUIDE ? 0.15f : 0.24f; break;
+                case HOLD_EMPTY: beepFreq = 246.94f; beepDurationSec = 0.07f; beepAmp = mode == CueMode.VOICE_GUIDE ? 0.12f : 0.20f; break;
+                default: beepFreq = 349.23f; beepDurationSec = 0.06f; beepAmp = 0.14f; break;
             }
             beepPending = true;
         } else if (mode == CueMode.BEEPS) {

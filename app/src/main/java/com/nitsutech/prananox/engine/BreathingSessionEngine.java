@@ -3,6 +3,7 @@ package com.nitsutech.prananox.engine;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.util.Log;
 
 import com.nitsutech.prananox.data.TechniqueCatalog;
 import com.nitsutech.prananox.model.BreathPhase;
@@ -15,19 +16,22 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Pure Java breathing session engine with monotonic timing, supporting:
- * - Optional 3-second preparation countdown (PREPARE)
- * - Voice timing modes: PRE_CUE (~1.15s before next phase), PAUSE_GAP (1.0s calm gap), IMMEDIATE
- * - Adaptive round awareness (detailed instructions rounds 1-2, calm short cues rounds 3+)
- * - Double inhale (Physiological Sigh), auto ramp-up, progressive sleep slowdown
- * - Nadi Shodhana L/R alternating nostril tracking & Mula Bandha upward focus cue
+ * Duration-aware breathing session engine with monotonic timing and zero-overlap voice sync:
+ * - PREPARE lasts >= prepareClipDur + 0.85s and NEVER fires a pre-cue over the welcome sentence
+ * - PRE_CUE dynamically computes leadSec = clipDur + 0.22s; if long clip won't fit, auto-uses short cue
+ * - PAUSE_GAP dynamically waits clipDur + 0.28s before the phase chime & countdown start
+ * - Logs structured PranaSync telemetry for automated sync verification
  */
 public class BreathingSessionEngine {
+    private static final String TAG = "PranaSync";
+
     public enum NostrilSide { NONE, LEFT, RIGHT }
 
-    private static final float PREPARE_DURATION_SEC = 3.2f;
-    private static final float PRE_CUE_LEAD_SEC = 1.15f;
-    private static final float PAUSE_GAP_SEC = 0.95f;
+    private static final float MIN_PREPARE_SEC = 3.5f;
+    private static final float PREPARE_TAIL_SEC = 0.85f;
+    private static final float PRE_CUE_PAD_SEC = 0.22f;
+    private static final float PAUSE_GAP_PAD_SEC = 0.28f;
+    private static final float MIN_PAUSE_GAP_SEC = 0.90f;
 
     public static class Snapshot {
         public final BreathTechnique technique;
@@ -84,9 +88,14 @@ public class BreathingSessionEngine {
     public interface Listener {
         void onTick(Snapshot snapshot);
         void onPrepareStarted();
-        void onPhaseChanged(BreathPhase newPhase, NostrilSide nostril, boolean bandhaActive, int roundInStep);
-        void onPreCue(BreathPhase upcomingPhase, NostrilSide upcomingNostril, boolean upcomingBandha, int upcomingRound);
+        void onPhaseChanged(BreathPhase newPhase, NostrilSide nostril, boolean bandhaActive, int roundInStep, boolean forceShort);
+        void onPreCue(BreathPhase upcomingPhase, NostrilSide upcomingNostril, boolean upcomingBandha, int upcomingRound, boolean forceShort);
         void onCompleted(int elapsedSec, int roundsCompleted);
+    }
+
+    public interface DurationResolver {
+        float getPrepareDurationSec();
+        float getCueDurationSec(BreathPhase phase, NostrilSide nostril, boolean bandha, int round, boolean forceShort);
     }
 
     private static class CompiledStep {
@@ -117,6 +126,7 @@ public class BreathingSessionEngine {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Listener listener;
+    private final DurationResolver durationResolver;
     private final List<CompiledStep> steps = new ArrayList<>();
     private final boolean rampUpEnabled;
     private final boolean bandhaCueEnabled;
@@ -140,6 +150,7 @@ public class BreathingSessionEngine {
     private long lastTickMs = 0L;
     private NostrilSide nostrilSide = NostrilSide.NONE;
     private boolean preCueFiredThisPhase = false;
+    private boolean currentPhasePreCued = false;
     private float lastOrbScale = 0.25f;
 
     private final Runnable ticker = new Runnable() {
@@ -156,9 +167,11 @@ public class BreathingSessionEngine {
         }
     };
 
-    public BreathingSessionEngine(Listener listener, boolean rampUpEnabled, boolean bandhaCueEnabled,
+    public BreathingSessionEngine(Listener listener, DurationResolver durationResolver,
+                                  boolean rampUpEnabled, boolean bandhaCueEnabled,
                                   boolean prepareEnabled, VoiceTimingMode voiceTimingMode) {
         this.listener = listener;
+        this.durationResolver = durationResolver;
         this.rampUpEnabled = rampUpEnabled;
         this.bandhaCueEnabled = bandhaCueEnabled;
         this.prepareEnabled = prepareEnabled;
@@ -200,13 +213,16 @@ public class BreathingSessionEngine {
         lastWholeSecLeft = -1;
         pendingAfterGap = null;
         preCueFiredThisPhase = false;
+        currentPhasePreCued = false;
 
         if (prepareEnabled) {
             CompiledStep first = steps.get(0);
             nostrilSide = first.tech.alternateNostril ? NostrilSide.LEFT : NostrilSide.NONE;
+            float prepClip = durationResolver != null ? durationResolver.getPrepareDurationSec() : 2.3f;
             currentPhase = BreathPhase.PREPARE;
-            currentPhaseDurSec = PREPARE_DURATION_SEC;
+            currentPhaseDurSec = Math.max(MIN_PREPARE_SEC, prepClip + PREPARE_TAIL_SEC);
             currentPhaseElapsedSec = 0f;
+            Log.d(TAG, "PREPARE durMs=" + Math.round(currentPhaseDurSec * 1000) + " prepClipMs=" + Math.round(prepClip * 1000));
             listener.onPrepareStarted();
         } else {
             beginStep(0);
@@ -243,8 +259,13 @@ public class BreathingSessionEngine {
         roundInStep = 1;
         stepElapsedSec = 0f;
         CompiledStep cs = steps.get(idx);
-        nostrilSide = cs.tech.alternateNostril ? NostrilSide.LEFT : NostrilSide.NONE;
-        enterPhase(BreathPhase.INHALE);
+        NostrilSide startNostril = cs.tech.alternateNostril ? NostrilSide.LEFT : NostrilSide.NONE;
+        if (voiceTimingMode == VoiceTimingMode.PAUSE_GAP) {
+            enterGap(BreathPhase.INHALE, startNostril, 1, false);
+        } else {
+            nostrilSide = startNostril;
+            enterPhase(BreathPhase.INHALE, false);
+        }
     }
 
     private void advance(float dt) {
@@ -254,20 +275,34 @@ public class BreathingSessionEngine {
             totalElapsedSec += dt;
         }
 
-        // PRE_CUE anticipation firing ~1.15s before next phase starts
+        // Dynamic duration-aware PRE_CUE: never fire during PREPARE or TRANSITION_GAP,
+        // and always pick a clip that finishes cleanly BEFORE the next phase starts!
         if (voiceTimingMode == VoiceTimingMode.PRE_CUE
                 && !preCueFiredThisPhase
+                && currentPhase != BreathPhase.PREPARE
                 && currentPhase != BreathPhase.TRANSITION_GAP
-                && currentPhaseDurSec >= 2.2f) {
-            float rem = currentPhaseDurSec - currentPhaseElapsedSec;
-            if (rem <= PRE_CUE_LEAD_SEC && rem > 0.1f) {
-                NextInfo ni = peekNext();
-                if (ni != null && !ni.finishesAll) {
-                    preCueFiredThisPhase = true;
-                    CompiledStep cs = steps.get(stepIdx);
-                    boolean upBandha = bandhaCueEnabled && cs.tech.supportsBandha
-                            && (ni.phase == BreathPhase.HOLD_FULL || ni.phase == BreathPhase.INHALE);
-                    listener.onPreCue(ni.phase, ni.nostril, upBandha, ni.round);
+                && currentPhaseDurSec >= 2.0f) {
+            NextInfo ni = peekNext();
+            if (ni != null && !ni.finishesAll) {
+                CompiledStep cs = steps.get(stepIdx);
+                boolean upBandha = bandhaCueEnabled && cs.tech.supportsBandha
+                        && (ni.phase == BreathPhase.HOLD_FULL || ni.phase == BreathPhase.INHALE);
+                float maxSafeLead = currentPhaseDurSec - 0.55f;
+                float longDur = resolveCueDur(ni.phase, ni.nostril, upBandha, ni.round, false);
+                boolean forceShort = (longDur + PRE_CUE_PAD_SEC) > maxSafeLead;
+                float chosenDur = forceShort
+                        ? resolveCueDur(ni.phase, ni.nostril, upBandha, ni.round, true)
+                        : longDur;
+                if (chosenDur + PRE_CUE_PAD_SEC <= maxSafeLead) {
+                    float desiredLead = chosenDur + PRE_CUE_PAD_SEC;
+                    float rem = currentPhaseDurSec - currentPhaseElapsedSec;
+                    if (rem <= desiredLead && rem > 0.08f) {
+                        preCueFiredThisPhase = true;
+                        currentPhasePreCued = true;
+                        Log.d(TAG, "PRE_CUE next=" + ni.phase + " leadMs=" + Math.round(rem * 1000)
+                                + " clipMs=" + Math.round(chosenDur * 1000) + " short=" + forceShort);
+                        listener.onPreCue(ni.phase, ni.nostril, upBandha, ni.round, forceShort);
+                    }
                 }
             }
         }
@@ -292,11 +327,12 @@ public class BreathingSessionEngine {
         emitSnapshot(countdownFired);
     }
 
+    private float resolveCueDur(BreathPhase p, NostrilSide n, boolean b, int r, boolean forceShort) {
+        if (durationResolver == null) return forceShort ? 0.8f : 2.1f;
+        return durationResolver.getCueDurationSec(p, n, b, r, forceShort);
+    }
+
     private NextInfo peekNext() {
-        if (currentPhase == BreathPhase.PREPARE) {
-            CompiledStep cs = steps.get(0);
-            return new NextInfo(BreathPhase.INHALE, cs.tech.alternateNostril ? NostrilSide.LEFT : NostrilSide.NONE, 1, false);
-        }
         CompiledStep cs = steps.get(stepIdx);
         TimingPreset eff = effectivePreset(cs, roundInStep);
         NostrilSide nextNostril = nostrilSide;
@@ -335,20 +371,31 @@ public class BreathingSessionEngine {
 
     private void moveToNextPhase() {
         if (currentPhase == BreathPhase.PREPARE) {
-            beginStep(0);
+            CompiledStep first = steps.get(0);
+            NostrilSide startNostril = first.tech.alternateNostril ? NostrilSide.LEFT : NostrilSide.NONE;
+            // After PREPARE always use a clean calm gap if voice is long so Welcome never collides with Round 1!
+            if (voiceTimingMode != VoiceTimingMode.IMMEDIATE) {
+                enterGap(BreathPhase.INHALE, startNostril, 1, false);
+            } else {
+                nostrilSide = startNostril;
+                enterPhase(BreathPhase.INHALE, false);
+            }
             return;
         }
         if (currentPhase == BreathPhase.TRANSITION_GAP && pendingAfterGap != null) {
             BreathPhase target = pendingAfterGap;
             nostrilSide = pendingNostrilAfterGap;
             pendingAfterGap = null;
-            enterPhase(target);
+            enterPhase(target, true);
             return;
         }
 
+        boolean wasPreCued = currentPhasePreCued;
+        currentPhasePreCued = false;
+
         CompiledStep cs = steps.get(stepIdx);
         TimingPreset eff = effectivePreset(cs, roundInStep);
-        BreathPhase next = null;
+        BreathPhase next;
         NostrilSide nextNostril = nostrilSide;
         switch (currentPhase) {
             case INHALE:
@@ -369,25 +416,28 @@ public class BreathingSessionEngine {
             case EXHALE:
                 if (eff.holdEmptySec > 0.05f) next = BreathPhase.HOLD_EMPTY;
                 else {
-                    finishRound();
+                    finishRound(wasPreCued);
                     return;
                 }
                 break;
             case HOLD_EMPTY:
             default:
-                finishRound();
+                finishRound(wasPreCued);
                 return;
         }
 
-        if (voiceTimingMode == VoiceTimingMode.PAUSE_GAP && eff.cycleSeconds() >= 6f) {
-            enterGap(next, nextNostril, roundInStep);
+        if (voiceTimingMode == VoiceTimingMode.PAUSE_GAP && eff.cycleSeconds() >= 5f) {
+            enterGap(next, nextNostril, roundInStep, false);
+        } else if (voiceTimingMode == VoiceTimingMode.PRE_CUE && !wasPreCued && eff.cycleSeconds() >= 5f) {
+            // Current phase was too short to fit pre-cue cleanly → insert exact clean gap so zero overlap!
+            enterGap(next, nextNostril, roundInStep, false);
         } else {
             nostrilSide = nextNostril;
-            enterPhase(next);
+            enterPhase(next, wasPreCued);
         }
     }
 
-    private void finishRound() {
+    private void finishRound(boolean wasPreCued) {
         totalRoundsCompleted++;
         CompiledStep cs = steps.get(stepIdx);
         boolean stepDone = cs.targetDurationSec > 0
@@ -396,14 +446,16 @@ public class BreathingSessionEngine {
 
         if (stepDone) {
             if (stepIdx + 1 < steps.size()) {
-                if (voiceTimingMode == VoiceTimingMode.PAUSE_GAP) {
-                    stepIdx++;
-                    roundInStep = 1;
-                    stepElapsedSec = 0f;
-                    CompiledStep ncs = steps.get(stepIdx);
-                    enterGap(BreathPhase.INHALE, ncs.tech.alternateNostril ? NostrilSide.LEFT : NostrilSide.NONE, 1);
+                stepIdx++;
+                roundInStep = 1;
+                stepElapsedSec = 0f;
+                CompiledStep ncs = steps.get(stepIdx);
+                NostrilSide ns = ncs.tech.alternateNostril ? NostrilSide.LEFT : NostrilSide.NONE;
+                if (voiceTimingMode != VoiceTimingMode.IMMEDIATE && !wasPreCued) {
+                    enterGap(BreathPhase.INHALE, ns, 1, false);
                 } else {
-                    beginStep(stepIdx + 1);
+                    nostrilSide = ns;
+                    enterPhase(BreathPhase.INHALE, wasPreCued);
                 }
             } else {
                 running = false;
@@ -413,32 +465,39 @@ public class BreathingSessionEngine {
             }
         } else {
             roundInStep++;
-            if (voiceTimingMode == VoiceTimingMode.PAUSE_GAP && cs.preset.cycleSeconds() >= 6f) {
-                enterGap(BreathPhase.INHALE, nostrilSide, roundInStep);
+            if (voiceTimingMode == VoiceTimingMode.PAUSE_GAP && cs.preset.cycleSeconds() >= 5f) {
+                enterGap(BreathPhase.INHALE, nostrilSide, roundInStep, false);
+            } else if (voiceTimingMode == VoiceTimingMode.PRE_CUE && !wasPreCued && cs.preset.cycleSeconds() >= 5f) {
+                enterGap(BreathPhase.INHALE, nostrilSide, roundInStep, false);
             } else {
-                enterPhase(BreathPhase.INHALE);
+                enterPhase(BreathPhase.INHALE, wasPreCued);
             }
         }
     }
 
-    private void enterGap(BreathPhase target, NostrilSide targetNostril, int targetRound) {
+    private void enterGap(BreathPhase target, NostrilSide targetNostril, int targetRound, boolean forceShort) {
         currentPhase = BreathPhase.TRANSITION_GAP;
         pendingAfterGap = target;
         pendingNostrilAfterGap = targetNostril;
         currentPhaseElapsedSec = 0f;
-        currentPhaseDurSec = PAUSE_GAP_SEC;
         preCueFiredThisPhase = true;
+        currentPhasePreCued = false;
         CompiledStep cs = steps.get(stepIdx);
         boolean upBandha = bandhaCueEnabled && cs.tech.supportsBandha
                 && (target == BreathPhase.HOLD_FULL || target == BreathPhase.INHALE);
-        listener.onPreCue(target, targetNostril, upBandha, targetRound);
+        float clipDur = resolveCueDur(target, targetNostril, upBandha, targetRound, forceShort);
+        currentPhaseDurSec = Math.max(MIN_PAUSE_GAP_SEC, clipDur + PAUSE_GAP_PAD_SEC);
+        Log.d(TAG, "GAP next=" + target + " gapMs=" + Math.round(currentPhaseDurSec * 1000)
+                + " clipMs=" + Math.round(clipDur * 1000) + " short=" + forceShort);
+        listener.onPreCue(target, targetNostril, upBandha, targetRound, forceShort);
     }
 
-    private void enterPhase(BreathPhase phase) {
+    private void enterPhase(BreathPhase phase, boolean alreadyAnnounced) {
         currentPhase = phase;
         currentPhaseElapsedSec = 0f;
         lastWholeSecLeft = -1;
         preCueFiredThisPhase = false;
+        currentPhasePreCued = false;
         CompiledStep cs = steps.get(stepIdx);
         TimingPreset eff = effectivePreset(cs, roundInStep);
         switch (phase) {
@@ -451,7 +510,14 @@ public class BreathingSessionEngine {
         }
         boolean bandha = bandhaCueEnabled && cs.tech.supportsBandha
                 && (phase == BreathPhase.HOLD_FULL || phase == BreathPhase.INHALE);
-        listener.onPhaseChanged(phase, nostrilSide, bandha, roundInStep);
+        boolean forceShort = false;
+        if (!alreadyAnnounced && voiceTimingMode == VoiceTimingMode.IMMEDIATE) {
+            float longDur = resolveCueDur(phase, nostrilSide, bandha, roundInStep, false);
+            forceShort = (longDur > currentPhaseDurSec - 0.15f);
+        }
+        Log.d(TAG, "PHASE_START phase=" + phase + " durMs=" + Math.round(currentPhaseDurSec * 1000)
+                + " round=" + roundInStep + " announced=" + alreadyAnnounced + " short=" + forceShort);
+        listener.onPhaseChanged(phase, nostrilSide, bandha, roundInStep, forceShort);
     }
 
     private TimingPreset effectivePreset(CompiledStep cs, int round) {
