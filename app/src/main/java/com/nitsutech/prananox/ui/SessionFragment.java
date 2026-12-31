@@ -167,7 +167,7 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
                     public float getCueDurationSec(BreathPhase phase, BreathingSessionEngine.NostrilSide nostril,
                                                    boolean bandha, int round, boolean forceShort) {
                         if (activeCue != CueMode.VOICE_GUIDE || voiceGuide == null) return 0.5f;
-                        boolean detailed = !forceShort && round <= 2;
+                        boolean detailed = !forceShort && round <= 1;
                         String key = clipKeyForPhase(phase, nostril, bandha, detailed);
                         return voiceGuide.getClipDurationMs(key) / 1000f;
                     }
@@ -372,7 +372,7 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
                          boolean upcomingBandha, int upcomingRound, boolean forceShort) {
         if (!isAdded()) return;
         if (activeCue == CueMode.VOICE_GUIDE && voiceGuide != null) {
-            boolean detailed = !forceShort && upcomingRound <= 2;
+            boolean detailed = !forceShort && upcomingRound <= 1;
             String clipKey = clipKeyForPhase(upcomingPhase, upcomingNostril, upcomingBandha, detailed);
             voiceGuide.speakClip(clipKey, fallbackTextForPhase(upcomingPhase, upcomingNostril, upcomingBandha));
         }
@@ -386,7 +386,7 @@ public class SessionFragment extends Fragment implements BreathingSessionEngine.
         haptics.pulsePhase(newPhase, bandhaActive);
         if (activeCue == CueMode.VOICE_GUIDE && voiceGuide != null
                 && activeTiming == VoiceTimingMode.IMMEDIATE) {
-            boolean detailed = !forceShort && roundInStep <= 2;
+            boolean detailed = !forceShort && roundInStep <= 1;
             String clipKey = clipKeyForPhase(newPhase, nostril, bandhaActive, detailed);
             voiceGuide.speakClip(clipKey, fallbackTextForPhase(newPhase, nostril, bandhaActive));
         }
